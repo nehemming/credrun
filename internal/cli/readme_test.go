@@ -30,17 +30,28 @@ func read(t *testing.T, path string) string {
 // TestDocumentedCommands runs every command in the documentation that changes the configuration, in
 // the order in which they are there.
 func TestDocumentedCommands(t *testing.T) {
-	for path, least := range map[string]int{"../../README.md": 20, reference: 9} {
-		t.Run(filepath.Base(path), func(t *testing.T) {
-			text := read(t, path)
+	guides := []string{"README.md", "docs/password-managers.md", "docs/practice.md", "docs/common-tasks.md", "docs/docker.md", "docs/go.md"}
+
+	for name, least := range map[string]int{"guides": 20, "reference": 9} {
+		t.Run(name, func(t *testing.T) {
+			text := read(t, reference)
+
+			if name == "guides" {
+				text = ""
+				for _, guide := range guides {
+					text += read(t, "../../"+guide)
+				}
+			}
+
 			f := setup(t)
 			f.remove(f.config)
 			f.want(0, []string{"init"})
 
-			if path != reference {
-				// The quick start leaves these two to the reader, because they depend on the password manager.
+			if name == "guides" {
+				// The README leaves these to the reader, because they depend on the password manager.
 				f.want(0, []string{"provider", "enable", "aws"})
 				f.want(0, []string{"secret", "add", "github", "--ref=github"})
+				f.want(0, []string{"secret", "add", "github-work", "--ref=github-work"})
 			}
 
 			word := regexp.MustCompile(`[^\s"]*"[^"]*"|\S+`)
@@ -68,10 +79,9 @@ func TestDocumentedCommands(t *testing.T) {
 	}
 }
 
-// TestReadmeIsComplete makes sure that the README has every command, option, provider and
-// setting.
-func TestReadmeIsComplete(t *testing.T) {
-	readme, settings, f := read(t, "../../README.md"), read(t, "../../docs/configuration.md"), setup(t)
+// TestGuidesAreComplete makes sure that the guides have every provider and setting.
+func TestGuidesAreComplete(t *testing.T) {
+	readme, guide, settings := read(t, "../../README.md"), read(t, "../../docs/password-managers.md"), read(t, "../../docs/configuration.md")
 
 	need := func(text, what string) {
 		if !strings.Contains(text, what) {
@@ -80,20 +90,17 @@ func TestReadmeIsComplete(t *testing.T) {
 	}
 
 	for _, driver := range drivers.All() {
-		need(readme, "credrun provider configure "+driver.Type)
+		need(readme, "| `"+driver.Type+"` |")
+		need(guide, "credrun provider configure "+driver.Type)
 		need(settings, "| [`"+driver.Type+"`]")
 
 		for _, setting := range driver.Settings {
-			if !regexp.MustCompile("`" + setting.Name + "`|[ \"]" + setting.Name + "=").MatchString(readme) {
-				t.Errorf("the README does not have the setting %q of %s", setting.Name, driver.Type)
+			if !regexp.MustCompile("`" + setting.Name + "`|[ \"]" + setting.Name + "=").MatchString(guide) {
+				t.Errorf("the guide does not have the setting %q of %s", setting.Name, driver.Type)
 			}
 
 			need(settings, "`"+setting.Name+"`")
 		}
-	}
-
-	for _, name := range commandNames(f) {
-		need(readme, "](docs/commands.md#credrun-"+strings.ReplaceAll(name, " ", "-")+")")
 	}
 }
 
@@ -175,7 +182,8 @@ func TestReferenceIsComplete(t *testing.T) {
 func TestLinks(t *testing.T) {
 	const root = "../../"
 
-	documents := []string{"README.md", "CONTRIBUTING.md", "SECURITY.md", "CHANGELOG.md", "docs/README.md", "docs/commands.md", "docs/configuration.md"}
+	documents := []string{"README.md", "CONTRIBUTING.md", "SECURITY.md", "CHANGELOG.md", "docs/README.md", "docs/commands.md", "docs/configuration.md",
+		"docs/install.md", "docs/practice.md", "docs/password-managers.md", "docs/common-tasks.md", "docs/docker.md", "docs/go.md", "docs/security.md"}
 	anchors := map[string]bool{}
 	notInAnchor := regexp.MustCompile(`[^\pL\pN _-]`)
 

@@ -1,7 +1,7 @@
 # Configuration
 
-This describes every setting in credrun's configuration file, and in a project file. The [README](../README.md#configuration) shows how to
-use them for common tasks, and [Commands](commands.md) describes the commands that change the file.
+This describes every setting in credrun's configuration file, and in a project file. [Common tasks](common-tasks.md) shows how to
+use them, and [Commands](commands.md) describes the commands that change the file.
 
 Contents: [The file](#the-file) · [A complete file](#a-complete-file) · [`providers`](#providers) ·
 [`default_provider`](#default_provider) · [`secrets`](#secrets) · [`programs`](#programs) · [`shared`](#shared) ·
@@ -137,15 +137,15 @@ The other settings depend on the type. None of them is secret:
 
 | Type | Setting | Needed | Meaning |
 | --- | --- | --- | --- |
-| [`1password`](../README.md#1password) | `account` | Yes | The account's name, at the top left of the app |
-| [`aws`](../README.md#aws-secrets-manager) | `region` | No | The region, if the profile does not say |
+| [`1password`](password-managers.md#1password) | `account` | Yes | The account's name, at the top left of the app |
+| [`aws`](password-managers.md#aws-secrets-manager) | `region` | No | The region, if the profile does not say |
 | | `profile` | No | The profile in your AWS configuration, if it is not the usual one |
-| [`azure`](../README.md#azure-key-vault) | `vault` | Yes | The vault's name, or its whole address |
+| [`azure`](password-managers.md#azure-key-vault) | `vault` | Yes | The vault's name, or its whole address |
 | | `tenant` | No | The tenant to sign in to, by its ID or domain |
 | | `client_id` | No | Your organization's own app registration |
-| [`google`](../README.md#google-cloud-secret-manager) | `project` | Yes | The ID of the project |
-| [`keeper`](../README.md#keeper) | | | It has no settings. Use [`credrun provider login`](commands.md#credrun-provider-login) |
-| [`vault`](../README.md#vault-and-openbao) | `address` | Yes | The server's address. It starts with `https://`, unless the server is on this computer |
+| [`google`](password-managers.md#google-cloud-secret-manager) | `project` | Yes | The ID of the project |
+| [`keeper`](password-managers.md#keeper) | | | It has no settings. Use [`credrun provider login`](commands.md#credrun-provider-login) |
+| [`vault`](password-managers.md#vault-and-openbao) | `address` | Yes | The server's address. It starts with `https://`, unless the server is on this computer |
 | | `namespace` | No | The namespace, if your organization uses them |
 
 ## `default_provider`
@@ -290,7 +290,7 @@ one. Here, `aws` gets `us-east-1`.
 ## `containers`
 
 Each entry says what one Docker container is given, under a name of your choice.
-[`credrun container add`](commands.md#credrun-container-add) adds one, and [Docker](../README.md#docker) has complete examples.
+[`credrun container add`](commands.md#credrun-container-add) adds one, and [Docker](docker.md) has complete examples.
 
 ```yaml
 # One container from an image, and one from a Compose file

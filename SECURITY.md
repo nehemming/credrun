@@ -11,4 +11,4 @@ Do not open a public issue. Use
 the maintainer can read. Include the version, what you did, and what an attacker could do with it. Do
 not include a real secret.
 
-The README explains [how credrun protects secrets](README.md#security), and what it cannot do.
+The [security guide](docs/security.md) explains how credrun protects secrets, and what it cannot do.

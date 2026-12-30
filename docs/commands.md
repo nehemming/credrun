@@ -63,8 +63,8 @@ from the configuration wins.
   always waits.
 - If any secret cannot be read, the program does not start.
 - For `docker`, the secrets are for the container that the command makes, and not for `docker`. See
-  [Docker](../README.md#docker).
-- In a directory with an approved [project file](../README.md#project-files), the programs in it replace your own of the same name.
+  [Docker](docker.md).
+- In a directory with an approved [project file](common-tasks.md#share-a-project-with-your-team), the programs in it replace your own of the same name.
 
 If a program has the name of one of credrun's commands, use [`credrun run`](#credrun-run).
 
@@ -105,7 +105,7 @@ credrun --profile terraform ./plan.sh
 | `VISUAL`, `EDITOR` | The editor for [`credrun edit`](#credrun-edit) |
 | `COMPOSE_FILE` | The Compose file, as `docker compose` uses it |
 
-Password managers have variables of their own, such as `VAULT_TOKEN` or `AWS_PROFILE`. The [guides](../README.md#password-managers)
+Password managers have variables of their own, such as `VAULT_TOKEN` or `AWS_PROFILE`. The [guides](password-managers.md)
 list them.
 
 **Files**
@@ -116,7 +116,7 @@ list them.
 | `.credrun.yaml` | A [project file](configuration.md#project-files), in the current directory or above it |
 | `~/.local/state/credrun/trusted.json` | The project files that you have approved |
 | `~/.local/state/credrun/checked.json` | The released versions that credrun has [checked](#credrun-verify) |
-| `~/.local/state/credrun/login-NAME.json` | A login that credrun keeps, only for [Keeper](../README.md#keeper) |
+| `~/.local/state/credrun/login-NAME.json` | A login that credrun keeps, only for [Keeper](password-managers.md#keeper) |
 
 ## credrun init
 
@@ -210,7 +210,7 @@ Add a second account of another kind, under a name of your own:
 credrun provider configure production --type aws --set region=eu-west-2 --set profile=prod
 ```
 
-See also: the [guide](../README.md#password-managers) for your password manager.
+See also: the [guide](password-managers.md) for your password manager.
 
 ## credrun provider enable
 
@@ -279,7 +279,7 @@ credrun provider login NAME
 
 **Description**
 
-Only [Keeper](../README.md#keeper) needs this. The others use the login of their own tools, or ask you each time. It asks for the one-time
+Only [Keeper](password-managers.md#keeper) needs this. The others use the login of their own tools, or ask you each time. It asks for the one-time
 token that Keeper shows, exchanges it for a key, and keeps the key in a file that only you can read. The token is not an option, so
 that it does not stay in your shell's history.
 
@@ -330,7 +330,7 @@ changed: use [`credrun edit`](#credrun-edit).
 
 | Option | Meaning |
 | --- | --- |
-| `--ref ADDRESS` | Where the secret is. Its form [depends on the password manager](../README.md#password-managers). Needed |
+| `--ref ADDRESS` | Where the secret is. Its form [depends on the password manager](password-managers.md). Needed |
 | `--provider NAME` | The provider that has it, if that is not the default one. It has to be enabled |
 
 **Examples**
@@ -415,7 +415,7 @@ credrun container add db --image postgres --secret password=database --var POSTG
 credrun container add shop --compose "$PWD" --secret db_password=database
 ```
 
-See also: [Docker](../README.md#docker), which has complete examples.
+See also: [Docker](docker.md), which has complete examples.
 
 ## credrun run
 
@@ -718,7 +718,7 @@ This downloads the checksums of the release with the same version, and compares.
 does the same by itself, the first time that it runs. A copy that you built yourself has nothing to compare with, so this
 fails.
 
-It finds a damaged copy, but a fake one could leave the check out. [Checking a release](../README.md#checking-a-release) shows how to
+It finds a damaged copy, but a fake one could leave the check out. [Checking a release](install.md#check-a-download) shows how to
 be sure.
 
 **Examples**

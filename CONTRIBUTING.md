@@ -48,7 +48,7 @@ Because the same person can write a driver and its stand-in, and make the same m
 vendor's own SDK, in a copy of the repository. That was done for AWS, Azure and Google Cloud. Vault's driver was run against real
 HashiCorp Vault and OpenBao servers. The Keeper and 1Password drivers use the official SDKs all the time.
 
-The commands are tested with a stand-in for `docker`, and every `credrun` command in the README that changes the configuration
+The commands are tested with a stand-in for `docker`, and every `credrun` command in the guides that changes the configuration
 is run. Coverage does not count the stand-ins themselves.
 
 1Password's SDK does not use the web, so it needs a stand-in of its own. Its client holds one Go interface for each kind of request,
@@ -71,7 +71,7 @@ settings of Testcontainers can help there: `TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX
 Docker Hub limits downloads, and `TESTCONTAINERS_RYUK_DISABLED=true` does without the helper, if the server does not allow it. Do
 not run the tests as root, because some check that a file cannot be written.
 
-To try any driver with a real account, set it up as its guide in the README says, and use `credrun check -v`. That never shows a
+To try any driver with a real account, set it up as [its guide](docs/password-managers.md) says, and use `credrun check -v`. That never shows a
 value.
 
 ## Other systems
@@ -100,7 +100,7 @@ on macOS, Linux and Windows.
 - **Everything can be cancelled.** Pass the context on. Work that ignores it, such as a call to the
   SDK, belongs in a process that can be killed.
 - **Treat project files as hostile** until the user approves them.
-- Exported names need doc comments. A change in behavior needs a README update and a line in
+- Exported names need doc comments. A change in behavior needs an update to its guide in `docs`, and a line in
   `CHANGELOG.md`.
 - Commit messages and pull request titles follow [Conventional Commits](https://www.conventionalcommits.org).
 - The golangci-lint version is set in both `Makefile` and `.github/workflows/ci.yml`. Change them
@@ -120,13 +120,14 @@ on macOS, Linux and Windows.
    so check it in `CheckReference`, and report mistakes with `provider.ErrReference`.
 5. If it can store items, implement `provider.Creator` too. `credrun import` then works with it. If
    credrun has to log in first, implement `provider.Authenticator`.
-6. Add it to `internal/drivers`, and a guide to the README like those of the others. Tests check that it has every setting.
+6. Add it to `internal/drivers`, and a guide to `docs/password-managers.md` like those of the others. Tests check that it has every setting.
 
 ## Documentation
 
 | Where | What belongs there |
 | --- | --- |
-| `README.md` | What credrun does, how to start, and how to do common tasks |
+| `README.md` | Why somebody would want credrun, how it works, and how to start. It is for people who have never heard of it, so keep it short, and put details in a guide |
+| The other guides in `docs` | One subject each, for people who already use credrun |
 | `docs/commands.md` | Every command, each with its synopsis, description, options and examples |
 | `docs/configuration.md` | Every setting |
 | Comments in the root package | The library. [pkg.go.dev](https://pkg.go.dev/github.com/nehemming/credrun) shows them |

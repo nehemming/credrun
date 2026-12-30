@@ -15,7 +15,7 @@
 //	credrun gh pr list
 //
 // "credrun --help" lists the commands, and "credrun COMMAND --help" lists the options of one.
-// The README describes them all, and the configuration file. To read secrets from a Go
+// The docs directory describes them all, and the configuration file. To read secrets from a Go
 // program instead, see package [github.com/nehemming/credrun].
 package main
 

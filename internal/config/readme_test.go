@@ -15,8 +15,8 @@ import (
 func TestDocumentation(t *testing.T) {
 	var text strings.Builder
 
-	for _, path := range []string{"../../README.md", "../../docs/configuration.md"} {
-		data, err := os.ReadFile(path)
+	for _, path := range []string{"practice", "common-tasks", "docker", "configuration"} {
+		data, err := os.ReadFile("../../docs/" + path + ".md")
 		if err != nil {
 			t.Fatal(err)
 		}
