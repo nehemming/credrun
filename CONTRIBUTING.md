@@ -71,7 +71,7 @@ settings of Testcontainers can help there: `TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX
 Docker Hub limits downloads, and `TESTCONTAINERS_RYUK_DISABLED=true` does without the helper, if the server does not allow it. Do
 not run the tests as root, because some check that a file cannot be written.
 
-To try any driver with a real account, set it up as [its guide](docs/password-managers.md) says, and use `credrun check -v`. That never shows a
+To try any driver with a real account, set it up as [its page](docs/password-managers.md) says, and use `credrun check -v`. That never shows a
 value.
 
 ## Other systems
@@ -120,13 +120,14 @@ on macOS, Linux and Windows.
    so check it in `CheckReference`, and report mistakes with `provider.ErrReference`.
 5. If it can store items, implement `provider.Creator` too. `credrun import` then works with it. If
    credrun has to log in first, implement `provider.Authenticator`.
-6. Add it to `internal/drivers`, and a guide to `docs/password-managers.md` like those of the others. Tests check that it has every setting.
+6. Add it to `internal/drivers`, and write a page for it in `docs/providers`, with the same parts as the others. Tests check that it has every setting.
 
 ## Documentation
 
 | Where | What belongs there |
 | --- | --- |
 | `README.md` | Why somebody would want credrun, how it works, and how to start. It is for people who have never heard of it, so keep it short, and put details in a guide |
+| `docs/providers` | A page for each password manager, with everything about it |
 | The other guides in `docs` | One subject each, for people who already use credrun |
 | `docs/commands.md` | Every command, each with its synopsis, description, options and examples |
 | `docs/configuration.md` | Every setting |

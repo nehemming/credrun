@@ -30,7 +30,12 @@ func read(t *testing.T, path string) string {
 // TestDocumentedCommands runs every command in the documentation that changes the configuration, in
 // the order in which they are there.
 func TestDocumentedCommands(t *testing.T) {
-	guides := []string{"README.md", "docs/password-managers.md", "docs/practice.md", "docs/common-tasks.md", "docs/docker.md", "docs/go.md"}
+	guides := []string{"README.md", "docs/password-managers.md"}
+	for _, driver := range drivers.All() {
+		guides = append(guides, page(driver.Type))
+	}
+
+	guides = append(guides, "docs/practice.md", "docs/common-tasks.md", "docs/docker.md", "docs/go.md")
 
 	for name, least := range map[string]int{"guides": 20, "reference": 9} {
 		t.Run(name, func(t *testing.T) {
@@ -46,13 +51,6 @@ func TestDocumentedCommands(t *testing.T) {
 			f := setup(t)
 			f.remove(f.config)
 			f.want(0, []string{"init"})
-
-			if name == "guides" {
-				// The README leaves these to the reader, because they depend on the password manager.
-				f.want(0, []string{"provider", "enable", "aws"})
-				f.want(0, []string{"secret", "add", "github", "--ref=github"})
-				f.want(0, []string{"secret", "add", "github-work", "--ref=github-work"})
-			}
 
 			word := regexp.MustCompile(`[^\s"]*"[^"]*"|\S+`)
 			ran := 0
@@ -81,7 +79,7 @@ func TestDocumentedCommands(t *testing.T) {
 
 // TestGuidesAreComplete makes sure that the guides have every provider and setting.
 func TestGuidesAreComplete(t *testing.T) {
-	readme, guide, settings := read(t, "../../README.md"), read(t, "../../docs/password-managers.md"), read(t, "../../docs/configuration.md")
+	readme, settings := read(t, "../../README.md"), read(t, "../../docs/configuration.md")
 
 	need := func(text, what string) {
 		if !strings.Contains(text, what) {
@@ -90,18 +88,22 @@ func TestGuidesAreComplete(t *testing.T) {
 	}
 
 	for _, driver := range drivers.All() {
-		need(readme, "| `"+driver.Type+"` |")
+		guide := read(t, "../../"+page(driver.Type))
+
+		need(readme, "]("+page(driver.Type)+")")
 		need(guide, "credrun provider configure "+driver.Type)
 		need(settings, "| [`"+driver.Type+"`]")
 
 		for _, setting := range driver.Settings {
-			if !regexp.MustCompile("`" + setting.Name + "`|[ \"]" + setting.Name + "=").MatchString(guide) {
-				t.Errorf("the guide does not have the setting %q of %s", setting.Name, driver.Type)
-			}
-
+			need(guide, "| `"+setting.Name+"` |")
 			need(settings, "`"+setting.Name+"`")
 		}
 	}
+}
+
+// page returns the path of the page about a type of password manager.
+func page(driver string) string {
+	return "docs/providers/" + driver + ".md"
 }
 
 // commandNames returns the commands that the help lists, such as "provider ls".
@@ -182,8 +184,19 @@ func TestReferenceIsComplete(t *testing.T) {
 func TestLinks(t *testing.T) {
 	const root = "../../"
 
-	documents := []string{"README.md", "CONTRIBUTING.md", "SECURITY.md", "CHANGELOG.md", "docs/README.md", "docs/commands.md", "docs/configuration.md",
-		"docs/install.md", "docs/practice.md", "docs/password-managers.md", "docs/common-tasks.md", "docs/docker.md", "docs/go.md", "docs/security.md"}
+	var documents []string
+
+	for _, pattern := range []string{"*.md", "docs/*.md", "docs/providers/*.md"} {
+		paths, err := filepath.Glob(root + pattern)
+		if err != nil || len(paths) == 0 {
+			t.Fatalf("no documents in %s: %v", pattern, err)
+		}
+
+		for _, path := range paths {
+			documents = append(documents, strings.TrimPrefix(path, root))
+		}
+	}
+
 	anchors := map[string]bool{}
 	notInAnchor := regexp.MustCompile(`[^\pL\pN _-]`)
 

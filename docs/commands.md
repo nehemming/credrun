@@ -116,7 +116,7 @@ list them.
 | `.credrun.yaml` | A [project file](configuration.md#project-files), in the current directory or above it |
 | `~/.local/state/credrun/trusted.json` | The project files that you have approved |
 | `~/.local/state/credrun/checked.json` | The released versions that credrun has [checked](#credrun-verify) |
-| `~/.local/state/credrun/login-NAME.json` | A login that credrun keeps, only for [Keeper](password-managers.md#keeper) |
+| `~/.local/state/credrun/login-NAME.json` | A login that credrun keeps, only for [Keeper](providers/keeper.md) |
 
 ## credrun init
 
@@ -279,7 +279,7 @@ credrun provider login NAME
 
 **Description**
 
-Only [Keeper](password-managers.md#keeper) needs this. The others use the login of their own tools, or ask you each time. It asks for the one-time
+Only [Keeper](providers/keeper.md) needs this. The others use the login of their own tools, or ask you each time. It asks for the one-time
 token that Keeper shows, exchanges it for a key, and keeps the key in a file that only you can read. The token is not an option, so
 that it does not stay in your shell's history.
 

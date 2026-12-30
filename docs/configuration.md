@@ -137,15 +137,15 @@ The other settings depend on the type. None of them is secret:
 
 | Type | Setting | Needed | Meaning |
 | --- | --- | --- | --- |
-| [`1password`](password-managers.md#1password) | `account` | Yes | The account's name, at the top left of the app |
-| [`aws`](password-managers.md#aws-secrets-manager) | `region` | No | The region, if the profile does not say |
+| [`1password`](providers/1password.md) | `account` | Yes | The account's name, at the top left of the app |
+| [`aws`](providers/aws.md) | `region` | No | The region, if the profile does not say |
 | | `profile` | No | The profile in your AWS configuration, if it is not the usual one |
-| [`azure`](password-managers.md#azure-key-vault) | `vault` | Yes | The vault's name, or its whole address |
+| [`azure`](providers/azure.md) | `vault` | Yes | The vault's name, or its whole address |
 | | `tenant` | No | The tenant to sign in to, by its ID or domain |
 | | `client_id` | No | Your organization's own app registration |
-| [`google`](password-managers.md#google-cloud-secret-manager) | `project` | Yes | The ID of the project |
-| [`keeper`](password-managers.md#keeper) | | | It has no settings. Use [`credrun provider login`](commands.md#credrun-provider-login) |
-| [`vault`](password-managers.md#vault-and-openbao) | `address` | Yes | The server's address. It starts with `https://`, unless the server is on this computer |
+| [`google`](providers/google.md) | `project` | Yes | The ID of the project |
+| [`keeper`](providers/keeper.md) | | | It has no settings. Use [`credrun provider login`](commands.md#credrun-provider-login) |
+| [`vault`](providers/vault.md) | `address` | Yes | The server's address. It starts with `https://`, unless the server is on this computer |
 | | `namespace` | No | The namespace, if your organization uses them |
 
 ## `default_provider`

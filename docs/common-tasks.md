@@ -64,7 +64,7 @@ a name that exists. The [configuration reference](configuration.md) describes ev
 ## Set up one program in several ways
 
 Perhaps you use the same tool for development and for production, or with two accounts. Give each setup a name of its own, and use
-`--run` to say which program it starts:
+`--run` to say which program it starts. Here, `vault-database` and `aws-database` are secrets that you have already named:
 
 ```bash
 credrun add tf-dev --run terraform --secret TF_VAR_database_password=vault-database --var TF_WORKSPACE=dev
