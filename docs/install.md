@@ -17,7 +17,7 @@ You need macOS 13 or later, and [Homebrew](https://brew.sh):
 brew install --cask nehemming/tap/credrun
 ```
 
-The first time that you run credrun, macOS may block it, because Apple has not checked it. To allow it, open **System Settings > Privacy & Security** after that first try.
+Apple checks every version after v0.1.0 for malware, so macOS does not block it. The first time, your Mac needs an internet connection to look up the result. macOS may block v0.1.0 itself. To allow it, open **System Settings > Privacy & Security** after that first try.
 
 - **To update:** `brew upgrade`
 - **To remove:** `brew uninstall --cask credrun`
