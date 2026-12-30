@@ -127,8 +127,8 @@ The release workflow does the rest, and stops at the first problem:
 1. It runs every check. It also makes sure that CodeQL has scanned this exact commit without a problem, and that nothing CodeQL found is still open.
 2. It makes sure that the tag is a version, and that its commit is on `main`.
 3. On Linux, it builds every program and installer with [GoReleaser](https://goreleaser.com), signs the macOS programs and has Apple check them, calculates the SHA-256 checksum of each file, and uploads them as a draft with `SHA256SUMS`.
-4. It records a signed statement that this workflow made those programs from that commit.
-5. It publishes the draft.
+4. It signs every file, and `SHA256SUMS`, with [Sigstore](https://www.sigstore.dev), and adds the signature to the draft as `credrun.sigstore.json`. This needs no key or secret: GitHub vouches for the workflow, the tag and the commit. The signature is recorded in a public log.
+5. It downloads the draft again, and `.github/verify-release.sh` checks every file in it. If they all pass, it publishes the draft.
 6. It copies the new cask to [homebrew-tap](https://github.com/nehemming/homebrew-tap), unless this is a pre-release.
 
 A version such as `v1.2.3-rc.1` is published as a pre-release. If the workflow fails before step 5, nothing is published: delete the draft if there is one, and run the workflow again. If the fix needs a new commit, use a new version. Never move a tag, because programs check themselves against their version's checksums.

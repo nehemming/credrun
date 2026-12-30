@@ -74,11 +74,19 @@ That copy works in the same way, but is about 30 MB instead of 12 MB. Only `make
 
 You don't have to do this, but it proves that a download came from this project and that nobody has changed it.
 
-GitHub builds each release from its version tag, and signs a statement of which commit and workflow made it. Check a download with the [GitHub CLI](https://cli.github.com) before you run it, using the version you downloaded:
+GitHub builds each release from its version tag. It then signs every file with [Sigstore](https://www.sigstore.dev), a free public service, to record which commit and workflow made it. This covers the programs, the installers and the packages, on every system. Check a download with the [GitHub CLI](https://cli.github.com) before you run it, using the version you downloaded:
 
 ```bash
 gh attestation verify credrun-darwin-arm64 --repo nehemming/credrun --signer-workflow nehemming/credrun/.github/workflows/release.yml --source-ref refs/tags/v1.2.3
 ```
+
+Releases after v0.1.0 also have the signature as a file, `credrun.sigstore.json`. With it, you can use Sigstore's own tool, [Cosign](https://docs.sigstore.dev/cosign/system_config/installation/), and need no GitHub account. Download both files, and use your version in place of `v1.2.3`:
+
+```bash
+cosign verify-blob-attestation --bundle credrun.sigstore.json --type slsaprovenance1 --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity https://github.com/nehemming/credrun/.github/workflows/release.yml@refs/tags/v1.2.3 credrun-linux-amd64.deb
+```
+
+It prints `Verified OK`. Do not use a file that fails either check.
 
 The release also has a `SHA256SUMS` file. A released program compares itself with that file, and refuses to run anything if it does not match. It downloads the file from GitHub the first time that a version runs, and records the result in `~/.local/state/credrun/checked.json`, so after that it works offline. `credrun version`, `credrun verify` and the Tab key always work. `verify` asks GitHub again.
 
