@@ -6,7 +6,7 @@ Contents: [The file](#the-file) · [A complete file](#a-complete-file) · [`prov
 
 ## The file
 
-The file is `~/.config/credrun/config.yaml`, or `$XDG_CONFIG_HOME/credrun/config.yaml`. The option `--config` uses another one. [`credrun init`](commands.md#credrun-init) creates it. You can change it with credrun's commands, or by hand with [`credrun edit`](commands.md#credrun-edit), which checks it for mistakes.
+The file is `~/.config/credrun/config.yaml`, or `$XDG_CONFIG_HOME/credrun/config.yaml`. The option `--config` uses another one, and so does the variable `CREDRUN_CONFIG`, for a build server where the file is not in anybody's home directory. [`credrun config location`](commands.md#credrun-config-location) prints which one it is. [`credrun init`](commands.md#credrun-init) creates it. You can change it with credrun's commands, or by hand with [`credrun edit`](commands.md#credrun-edit), which checks it for mistakes.
 
 It says where secrets are kept, and **never holds one**. It is ordinary text, so do not put a secret in it.
 

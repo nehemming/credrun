@@ -87,7 +87,7 @@ programs: {gh: {secrets: {TOKEN: github}}}
 			} {
 				cmd := exec.Command(path, file, line)
 				cmd.Env = append(os.Environ(), asProgram+"=1", "PATH="+dir+":"+os.Getenv("PATH"),
-					"XDG_CONFIG_HOME="+filepath.Join(dir, "config"), "HOME="+dir)
+					"CREDRUN_CONFIG=", "XDG_CONFIG_HOME="+filepath.Join(dir, "config"), "HOME="+dir)
 
 				out, err := cmd.CombinedOutput()
 				if err != nil {

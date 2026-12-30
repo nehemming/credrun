@@ -13,8 +13,8 @@ import (
 
 	"github.com/nehemming/credrun/internal/config"
 	"github.com/nehemming/credrun/internal/drivers"
-	"github.com/nehemming/credrun/internal/interrupt"
 	"github.com/nehemming/credrun/internal/provider"
+	"github.com/nehemming/credrun/internal/scan"
 	"github.com/nehemming/credrun/internal/settings"
 )
 
@@ -142,7 +142,7 @@ func (a *App) settings(
 	}
 
 	for _, next := range answers {
-		if secretValue.MatchString(next.value) {
+		if scan.IsSecretValue(next.value) {
 			return nil, fmt.Errorf("%w: %s looks like it has a secret in it, so nothing was changed", ErrUsage, next.name)
 		}
 	}
@@ -278,7 +278,7 @@ func (a *App) login(ctx context.Context, opts options, args []string) (int, erro
 		return 0, err
 	}
 
-	ctx, stop := interrupt.Context(ctx)
+	ctx, stop := opts.limit(ctx)
 	defer stop()
 
 	token, err := a.ask(ctx, "One-time token: ")
@@ -344,7 +344,7 @@ func (a *App) addSecret(_ context.Context, opts options, args []string) (int, er
 		return 0, fmt.Errorf("%w: credrun %s", ErrUsage, synopsis)
 	}
 
-	if secretValue.MatchString(ref) {
+	if scan.IsSecretValue(ref) {
 		return 0, fmt.Errorf("%w: --ref looks like the secret itself, so nothing was added. It needs the address", ErrUsage)
 	}
 

@@ -31,6 +31,12 @@ func Driver() provider.Driver {
 		Settings: []provider.Setting{
 			{Name: "account", Needed: true, Describe: "the account's name, at the top left of the 1Password app"},
 		},
+		Recipe: provider.Recipe{
+			Store:    "in the 1Password app, as a field of an item",
+			Settings: []string{"account=My Family"},
+			Ref:      "op://Private/Database/password", Means: "what Copy Secret Reference gives, beside the field in the app",
+			Suggest: func(item, field string) string { return scheme + "Private/" + item + "/" + field },
+		},
 		New: func(settings provider.Settings) (provider.Provider, error) {
 			return New(settings.Values["account"]), nil
 		},

@@ -5,6 +5,12 @@ Each change is recorded under the version it is released in, when the change is 
 ## Unreleased
 
 - Options follow the convention of POSIX and GNU: one dash for a letter, such as `-v`, and two for a word, such as `--version`. **This can break a script** that has one dash before a word, such as `credrun -env prod`, or a value for an option that has none, such as `--yes=true`. Both are now errors. The first names the option to use.
+- `credrun edit` can be told which editor to use, as in `credrun edit code`.
+- The variable `CREDRUN_CONFIG` names the configuration file, as `--config` does. `credrun config location` prints its path, and `credrun config show` prints the file.
+- `--timeout`, such as `--timeout 30s`, stops credrun with exit status 124 if the secrets, or an answer, are not there in time.
+- `credrun cookbook` shows the commands to add a secret, for each password manager. `credrun secret add --help` has an example for each.
+- `credrun scan` finds what looks like a secret in scripts and `.env` files, without showing it, and can write a configuration to start from.
+- `config`, `cookbook` and `scan` are now commands. For a program with one of these names, use `credrun run`.
 - On Windows, the installer of a release replaces a release candidate of the same version. Before, both stayed installed.
 
 ## v0.1.1

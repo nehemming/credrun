@@ -37,6 +37,13 @@ func Driver() provider.Driver {
 			{Name: "region", Describe: "the region, if the profile does not say"},
 			{Name: "profile", Describe: "the profile in your AWS configuration, if it is not the usual one"},
 		},
+		Recipe: provider.Recipe{
+			Store:    "in the Secrets Manager console, choose Store a new secret, and Other type of secret",
+			Settings: []string{"region=eu-west-2", "profile=dev"},
+			Login:    "aws sso login --profile dev",
+			Ref:      "myapp/database#password", Means: "the field password of the secret myapp/database",
+			Suggest: func(item, field string) string { return item + "#" + field },
+		},
 		New: func(settings provider.Settings) (provider.Provider, error) {
 			return New(settings.Values["region"], settings.Values["profile"])
 		},

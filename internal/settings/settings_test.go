@@ -14,6 +14,7 @@ import (
 func TestPaths(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
+	t.Setenv("CREDRUN_CONFIG", "")
 	t.Setenv("XDG_CONFIG_HOME", "relative") // the rules for this variable say to ignore it
 	t.Setenv("XDG_STATE_HOME", "/state")
 

@@ -52,6 +52,13 @@ func Driver() provider.Driver {
 		Settings: []provider.Setting{
 			{Name: "project", Needed: true, Describe: "the ID of the Google Cloud project"},
 		},
+		Recipe: provider.Recipe{
+			Store:    "in the Google Cloud console, open Secret Manager, and choose Create secret",
+			Settings: []string{"project=my-project"},
+			Login:    "gcloud auth application-default login",
+			Ref:      "database-password", Means: "the latest version of the secret database-password",
+			Suggest: provider.PlainName,
+		},
 		New: func(settings provider.Settings) (provider.Provider, error) {
 			return New(settings.Values["project"])
 		},

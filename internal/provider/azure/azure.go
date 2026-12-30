@@ -61,6 +61,12 @@ func Driver() provider.Driver {
 			{Name: "tenant", Describe: "the ID of the Microsoft Entra tenant to sign in to"},
 			{Name: "client_id", Describe: "the ID of your organization's own app registration, to sign in with"},
 		},
+		Recipe: provider.Recipe{
+			Store:    "in the Azure portal, open the key vault, and choose Objects > Secrets > Generate/Import",
+			Settings: []string{"vault=my-vault"},
+			Ref:      "database-password", Means: "the secret database-password in the vault",
+			Suggest: provider.PlainName,
+		},
 		New: func(settings provider.Settings) (provider.Provider, error) {
 			return New(settings.Values["vault"], settings.Values["tenant"], settings.Values["client_id"], openBrowser)
 		},

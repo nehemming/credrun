@@ -5,7 +5,9 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"strconv"
 	"strings"
+	"time"
 )
 
 // reference is where every command is described in full.
@@ -25,6 +27,8 @@ type command struct {
 	// suggest completes an argument, and many says that there can be more than one.
 	suggest func(c *completer) completion
 	many    bool
+	// examples returns lines that the help of the command ends with.
+	examples func() string
 }
 
 // commands returns every command, in the order in which the help lists them.
@@ -34,6 +38,7 @@ func commands() []command {
 		{name: "provider", about: "set up the password managers that you use", parts: providerCommands()},
 		{name: "secret", about: "name the secrets that you use", parts: []command{{
 			name: "add", args: "NAME --ref ADDRESS", about: "name a secret, and say where it is kept", run: (*App).addSecret,
+			examples: secretExamples,
 		}}},
 		{
 			name: "add", args: "NAME --secret VARIABLE=SECRET --var VARIABLE=VALUE",
@@ -60,7 +65,19 @@ func commands() []command {
 			name: "where", args: "TEXT", about: "list the programs that use a secret or an item",
 			run: (*App).where, suggest: (*completer).secrets,
 		},
-		{name: "edit", about: "open the configuration file in your editor", run: (*App).edit},
+		{name: "edit", args: "[EDITOR]", about: "open the configuration file in an editor", run: (*App).edit},
+		{name: "config", about: "find the configuration file", parts: []command{
+			{name: "location", about: "print the path of the configuration file", run: (*App).configLocation},
+			{name: "show", about: "print the configuration file", run: (*App).configShow},
+		}},
+		{
+			name: "cookbook", args: "[PROVIDER]", about: "show the commands to add a secret, for each password manager",
+			run: (*App).cookbook, suggest: (*completer).providersAndTypes,
+		},
+		{
+			name: "scan", args: "PATH...", about: "find secrets in scripts and .env files, without showing them",
+			run: cancellable((*App).scan), suggest: (*completer).files, many: true,
+		},
 		{
 			name: "import", args: "FILE", about: "store the values of a .env file as a new item",
 			run: cancellable((*App).importFile), suggest: (*completer).files,
@@ -210,11 +227,16 @@ func sentence(text string) string {
 func (a *App) describe(flags *flag.FlagSet, synopsis string) {
 	text := "Usage: credrun " + synopsis + "\n"
 	group := commands()
+	examples := ""
 
 	for name := range strings.FieldsSeq(flags.Name()) {
 		found, _ := find(group, name)
 		if group = found.parts; found.run != nil {
 			text += "\n" + sentence(found.about) + "\n"
+
+			if found.examples != nil {
+				examples = "\nExamples:\n" + found.examples()
+			}
 		}
 	}
 
@@ -222,7 +244,7 @@ func (a *App) describe(flags *flag.FlagSet, synopsis string) {
 		text += "\nOptions:\n" + options
 	}
 
-	a.print(text + "\nMore: " + reference + "#credrun-" + strings.ReplaceAll(flags.Name(), " ", "-") + "\n")
+	a.print(text + examples + "\nMore: " + reference + "#credrun-" + strings.ReplaceAll(flags.Name(), " ", "-") + "\n")
 }
 
 // parse reads a command's own options and checks how many arguments there are. The options can be
@@ -296,7 +318,8 @@ func globalFlags(opts *options, version *bool) *flag.FlagSet {
 	flags := newFlags("credrun")
 	envFlag(flags, opts)
 	flags.StringVar(&opts.profile, "profile", "", "use the settings of another program or container, by its `name`")
-	flags.StringVar(&opts.config, "config", "", "the configuration `file` (default ~/.config/credrun/config.yaml)")
+	flags.StringVar(&opts.config, "config", "", "the configuration `file` (default $CREDRUN_CONFIG, or ~/.config/credrun/config.yaml)")
+	timeoutFlag(flags, opts)
 	flags.BoolVar(version, "version", false, "print the version")
 
 	return flags
@@ -308,4 +331,24 @@ func newFlags(name string) *flag.FlagSet {
 
 func envFlag(flags *flag.FlagSet, opts *options) {
 	flags.StringVar(&opts.env, "env", opts.env, "the `environment` to use, for secrets that have several")
+}
+
+var errTime = errors.New("needs a time, such as 30s or 2m")
+
+func timeoutFlag(flags *flag.FlagSet, opts *options) {
+	flags.Func("timeout", "the `time` to wait for secrets, or for an answer, such as 30s or 2m", func(text string) error {
+		// Like the command timeout, a number alone is in seconds.
+		if _, err := strconv.ParseUint(text, 10, 32); err == nil {
+			text += "s"
+		}
+
+		limit, err := time.ParseDuration(text)
+		if err != nil || limit <= 0 {
+			return errTime
+		}
+
+		opts.timeout = limit
+
+		return nil
+	})
 }

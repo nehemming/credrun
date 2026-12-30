@@ -94,7 +94,7 @@ A `Secret` prints as `[secret]`, even inside another value, so it does not end u
 
 | Option | Meaning |
 | --- | --- |
-| `Config` | Use another configuration file, like `--config` |
+| `Config` | Use another configuration file, like `--config`. Without it, `CREDRUN_CONFIG` works here too |
 | `Environment` | The environment to use, like `--env` |
 | `Project` | Also use the [project file](common-tasks.md#share-a-project-with-your-team) for the current directory. The command always does. You still have to approve it with `credrun trust` |
 

@@ -10,6 +10,7 @@ import (
 	"io"
 	"strconv"
 	"strings"
+	"time"
 	"unicode"
 
 	"github.com/nehemming/credrun/internal/interrupt"
@@ -20,6 +21,8 @@ import (
 const (
 	exitFailure = 1
 	exitUsage   = 2
+	// exitTimeout is what the command timeout uses.
+	exitTimeout = 124
 	// exitSignal is what shells add to a signal number to make an exit code.
 	exitSignal = 128
 )
@@ -29,6 +32,8 @@ var (
 	ErrUsage = errors.New("usage")
 	// ErrCheck reports that some secrets could not be read.
 	ErrCheck = errors.New("some secrets could not be read")
+	// ErrTimeout reports that there was no answer in the time that --timeout allows.
+	ErrTimeout = errors.New("no answer in time")
 )
 
 // App is the credrun program.
@@ -62,13 +67,31 @@ type options struct {
 	config  string
 	env     string
 	profile string
+	// timeout is how long to wait for secrets and for the user, or 0.
+	timeout time.Duration
 }
 
-// cancellable makes a command stop when the user presses Ctrl-C. The commands that start
+// limit makes work stop when the user presses Ctrl-C, or when the time for it is over. The caller
+// must call stop when the work is done.
+func (o options) limit(parent context.Context) (ctx context.Context, stop func()) {
+	ctx, release := interrupt.Context(parent)
+	if o.timeout == 0 {
+		return ctx, release
+	}
+
+	ctx, cancel := context.WithTimeoutCause(ctx, o.timeout, fmt.Errorf("%w: stopped after %s", ErrTimeout, o.timeout))
+
+	return ctx, func() {
+		cancel()
+		release()
+	}
+}
+
+// cancellable makes a command stop when the user presses Ctrl-C, or when the time for it is over. The commands that start
 // another program do without it, because Ctrl-C is then for that program.
 func cancellable(run action) action {
 	return func(a *App, ctx context.Context, opts options, args []string) (int, error) {
-		ctx, stop := interrupt.Context(ctx)
+		ctx, stop := opts.limit(ctx)
 		defer stop()
 
 		code, err := run(a, ctx, opts, args)
@@ -102,6 +125,10 @@ func (a *App) Run(ctx context.Context, args []string) int {
 		a.report(err)
 
 		return exitSignal + int(canceled.Signal)
+	case errors.Is(err, ErrTimeout):
+		a.report(err)
+
+		return exitTimeout
 	case errors.Is(err, ErrUsage):
 		a.report(err)
 

@@ -21,7 +21,11 @@ This describes every command of credrun in full. The [README](../README.md) show
 | [`credrun show`](#credrun-show) | Show what a program or container is given |
 | [`credrun check`](#credrun-check) | Check that secrets can be read |
 | [`credrun where`](#credrun-where) | List what uses a secret |
-| [`credrun edit`](#credrun-edit) | Open the configuration file in your editor |
+| [`credrun edit`](#credrun-edit) | Open the configuration file in an editor |
+| [`credrun config location`](#credrun-config-location) | Print the path of the configuration file |
+| [`credrun config show`](#credrun-config-show) | Print the configuration file |
+| [`credrun cookbook`](#credrun-cookbook) | Show the commands to add a secret, for each password manager |
+| [`credrun scan`](#credrun-scan) | Find secrets in scripts and `.env` files |
 | [`credrun import`](#credrun-import) | Store the values of a `.env` file |
 | [`credrun trust`](#credrun-trust) | Approve a project file |
 | [`credrun aliases`](#credrun-aliases) | Print aliases for your programs |
@@ -42,7 +46,7 @@ What is the same for all of them:
 Run a program with the secrets that the configuration gives it.
 
 ```text
-credrun [--env NAME] [--profile NAME] [--config FILE] PROGRAM [ARGUMENTS]
+credrun [--env NAME] [--profile NAME] [--config FILE] [--timeout TIME] PROGRAM [ARGUMENTS]
 credrun --version
 credrun --help
 ```
@@ -66,9 +70,23 @@ If a program has the name of one of credrun's commands, use [`credrun run`](#cre
 | --- | --- |
 | `--env NAME` | The environment to use, for secrets that have [several](configuration.md#environments). Secrets with only one address ignore it |
 | `--profile NAME` | Use the settings of another program, and start `PROGRAM` as you wrote it. For `docker`, choose between containers |
-| `--config FILE` | Use another configuration file. It also works before a command, as in `credrun --config FILE ls` |
+| `--config FILE` | Use another configuration file. It also works before a command, as in `credrun --config FILE ls`. For a whole session or build, set the variable `CREDRUN_CONFIG` instead |
+| `--timeout TIME` | Stop if the secrets are not there after this time, such as `30s` or `2m`. A number alone is in seconds. See [below](#time-limits) |
 | `--version` | Print the version, and nothing else |
 | `-h`, `--help` | List the commands. After a command, describe it |
+
+### Time limits
+
+Some password managers ask you to approve, or to sign in. If nobody is there, such as in a build or a scheduled job, `--timeout` makes credrun stop with exit status 124, and the program does not start:
+
+```text
+credrun --timeout 30s ./nightly.sh
+```
+
+- The time is for reading secrets. Once the program has started, it can run for as long as it likes.
+- Before a command that asks something, such as `credrun --timeout 30s trust`, it limits how long that waits for an answer.
+- For Docker, it does not count the time that Docker needs to fetch an image.
+- Without it, credrun waits up to two minutes for each password manager. A longer time does not change that.
 
 **Examples**
 
@@ -85,16 +103,18 @@ credrun --profile terraform ./plan.sh
 | The program's own | The program ran |
 | 1 | credrun failed: a secret could not be read, or the program could not be found |
 | 2 | There is a mistake on the command line |
+| 124 | The time that `--timeout` allows was over before the program started |
 | 130 | You pressed Ctrl-C before the program started. Other signals also give 128 and their number, such as 143 for `SIGTERM` |
 
 **Environment**
 
 | Variable | Meaning |
 | --- | --- |
+| `CREDRUN_CONFIG` | The configuration file to use. The option `--config` wins |
 | `XDG_CONFIG_HOME` | Where the configuration directory `credrun` is, instead of `~/.config` |
 | `XDG_STATE_HOME` | Where credrun keeps its own files, instead of `~/.local/state` |
 | `PATH` | Where credrun looks for programs |
-| `VISUAL`, `EDITOR` | The editor for [`credrun edit`](#credrun-edit) |
+| `VISUAL`, `EDITOR` | The editor for [`credrun edit`](#credrun-edit), if you do not name one |
 | `COMPOSE_FILE` | The Compose file, as `docker compose` uses it |
 
 Password managers have variables of their own, such as `VAULT_TOKEN` or `AWS_PROFILE`. The [guides](password-managers.md) list them.
@@ -324,6 +344,8 @@ credrun secret add github --ref "kv/github#token"
 credrun secret add database --provider production --ref "myapp/database#password"
 ```
 
+[`credrun cookbook`](#credrun-cookbook) shows an example for each password manager, with the steps before and after it.
+
 To give a secret several addresses, one for each environment, use `credrun edit`, and see [Environments](configuration.md#environments).
 
 ## credrun add
@@ -400,7 +422,7 @@ See also: [Docker](docker.md), which has complete examples.
 Run a program, even if its name is also one of credrun's commands.
 
 ```text
-credrun run [--env NAME] [--profile NAME] PROGRAM [ARGUMENTS]
+credrun run [--env NAME] [--profile NAME] [--timeout TIME] PROGRAM [ARGUMENTS]
 ```
 
 **Description**
@@ -411,6 +433,7 @@ This does the same as [`credrun PROGRAM`](#credrun). Use it for a program that i
 | --- | --- |
 | `--env NAME` | The environment to use, for secrets that have several |
 | `--profile NAME` | Use the settings of another program |
+| `--timeout TIME` | Stop if the secrets are not there [in time](#time-limits) |
 
 **Examples**
 
@@ -463,7 +486,7 @@ credrun show gh
 Check that secrets can be read, without showing them.
 
 ```text
-credrun check [-v] [--env NAME] [NAME...]
+credrun check [-v] [--env NAME] [--timeout TIME] [NAME...]
 ```
 
 **Description**
@@ -474,6 +497,7 @@ This asks the password managers for the secrets of these programs and containers
 | --- | --- |
 | `-v` | Also list the secrets that can be read |
 | `--env NAME` | Check only this environment |
+| `--timeout TIME` | Stop if there is no answer [in time](#time-limits) |
 
 **Examples**
 
@@ -482,7 +506,7 @@ credrun check
 credrun check -v gh
 ```
 
-**Exit status:** 1 if any secret cannot be read.
+**Exit status:** 1 if any secret cannot be read, and 124 if the time was over.
 
 ## credrun where
 
@@ -504,21 +528,111 @@ credrun where github
 
 ## credrun edit
 
-Open the configuration file in your editor.
+Open the configuration file in an editor.
 
 ```text
-credrun edit
+credrun edit [EDITOR]
 ```
 
 **Description**
 
-The editor is `$VISUAL`, then `$EDITOR`, then `vi`. It can have arguments, such as `code --wait`. It has to stay open until you have finished. Then credrun checks the file, and reports a mistake. Your changes are saved in any case. If there is no configuration file, it creates one first, as [`credrun init`](#credrun-init) does.
+`EDITOR` is the program to use. Without it, that is `$VISUAL`, then `$EDITOR`, then `vi`. It can have arguments, in quotes, such as `"code --wait"`.
+
+When the editor ends, credrun checks the file, and reports a mistake. Your changes are saved in any case. `code` alone ends at once and leaves its window open, so then credrun checks the file before you have changed it. With `--wait`, it checks when you close the file. If there is no configuration file, it creates one first, as [`credrun init`](#credrun-init) does.
 
 **Examples**
 
 ```text
-EDITOR="code --wait" credrun edit
+credrun edit code
+credrun edit "code --wait"
 ```
+
+## credrun config location
+
+Print the path of the configuration file.
+
+```text
+credrun config location
+```
+
+**Description**
+
+It is the full path of the file that credrun would use: the one in `--config`, then in the variable `CREDRUN_CONFIG`, and then [the usual one](configuration.md#the-file). It prints that even if there is no such file yet. The quotes in the example are for a path with a space in it.
+
+**Examples**
+
+```text
+code "$(credrun config location)"
+```
+
+## credrun config show
+
+Print the configuration file.
+
+```text
+credrun config show
+```
+
+**Description**
+
+It prints the file exactly as it is, with its comments, even if there is a mistake in it. The file has the addresses of secrets, and not their values.
+
+**Examples**
+
+```text
+credrun config show
+```
+
+## credrun cookbook
+
+Show the commands to add a secret, for each password manager.
+
+```text
+credrun cookbook [PROVIDER]
+```
+
+**Description**
+
+This is for when you know what you want, and not how to write it. It shows how to store a secret, set up the password manager, log in, name the secret and give it to a program, as commands to copy and change. It runs none of them.
+
+`PROVIDER` is the name of one in your configuration, or a [type](#credrun-provider-types). Without it, you get those that you have enabled, or all of them if there are none.
+
+**Examples**
+
+```text
+credrun cookbook vault
+```
+
+## credrun scan
+
+Find secrets in scripts and `.env` files, without showing them.
+
+```text
+credrun scan [--provider NAME] PATH...
+```
+
+**Description**
+
+This helps you to find the secrets that you could move to a password manager. It lists the file and line of each value that looks like a secret, and the variable that it is given to. It never shows the value, changes nothing, and connects to nothing.
+
+`PATH` is a file, or a directory. In a directory it reads every `.env` file, script (`.sh`, `.bash`, `.zsh`, `.ksh`, `.fish`, `.bat`, `.cmd`, `.ps1`, `.psm1`) and startup file of a shell, such as `.zshrc`, also in the directories below. It leaves out `.git`, `node_modules`, `vendor` and `.venv`. A file that you name yourself can be of any kind.
+
+It looks for names such as `API_TOKEN` or `DB_PASSWORD`, for values that begin like a well-known token, for web addresses with a password, and for private keys. It includes comments. It leaves out values that come from somewhere else, such as `$OTHER`. **It only guesses**, so it can miss a secret, and some of what it finds is harmless.
+
+| Option | Meaning |
+| --- | --- |
+| `--provider NAME` | Print a configuration to start from, instead of the list. `NAME` is a provider in your configuration, or a [type](#credrun-provider-types) |
+
+With `--provider`, each value that it found has an entry with a suggested address, and each file has an entry under `programs`. The comments at the top say what to do with it. For a whole `.env` file with Vault, OpenBao or 1Password, [`credrun import`](#credrun-import) does more of the work.
+
+**Examples**
+
+```text
+credrun scan ~/.zshrc
+credrun scan --provider vault . > found.yaml
+```
+
+**Exit status:** 0 whether it finds something or not, and 1 if there was a file that it could not read. The rest is then still in the list.
 
 ## credrun import
 

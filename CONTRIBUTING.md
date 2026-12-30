@@ -31,6 +31,7 @@ Bug reports and pull requests are welcome. For anything larger than a small fix,
 | `internal/trust` | Records approved project files |
 | `internal/release` | Compares credrun with its published checksums |
 | `internal/dotenv` | Reads `.env` files |
+| `internal/scan` | Finds what looks like a secret in files |
 | `internal/atomicfile` | Replaces files safely |
 | `internal/privatefile` | Reads files that only their owner should be able to change |
 | `internal/interrupt` | Cancels work on Ctrl-C |
@@ -74,7 +75,7 @@ Code for one system is in files that end in `_darwin.go`, `_linux.go`, `_windows
 
 ## Adding a password manager
 
-1. Create a package in `internal/provider` with a `Driver` function. It returns a `provider.Driver`, which has the type, the form of an address, the settings, and a function that makes the provider.
+1. Create a package in `internal/provider` with a `Driver` function. It returns a `provider.Driver`, which has the type, the form of an address, the settings, an example for `credrun cookbook`, and a function that makes the provider.
 2. Use the password manager's documented web API, with `internal/provider/web` for what all of them share. Add a stand-in for it to `internal/provider/providertest`. If it has to be an SDK, turn off anything that runs another command. If the SDK loads code from outside credrun, check who signed that code first, as `onepassword` does.
 3. Implement `provider.Provider`. `Resolve` gets all addresses at once so that the user approves only once. If an approval belongs to a process, ask from a helper process, as `onepassword` does. Return values exactly as they are stored.
 4. A secret's `ref` in the configuration is the driver's own form of address. Nothing else reads it, so check it in `CheckReference`, and report mistakes with `provider.ErrReference`.

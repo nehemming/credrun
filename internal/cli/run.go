@@ -11,7 +11,6 @@ import (
 
 	"github.com/nehemming/credrun"
 	"github.com/nehemming/credrun/internal/coredump"
-	"github.com/nehemming/credrun/internal/interrupt"
 	"github.com/nehemming/credrun/internal/launch"
 	"github.com/nehemming/credrun/internal/settings"
 )
@@ -19,9 +18,10 @@ import (
 func (a *App) run(ctx context.Context, opts options, args []string) (int, error) {
 	flags := newFlags("run")
 	envFlag(flags, &opts)
+	timeoutFlag(flags, &opts)
 	flags.StringVar(&opts.profile, "profile", opts.profile, "use the settings of another `program`")
 
-	const synopsis = "run [--env NAME] [--profile NAME] PROGRAM [ARGUMENTS]"
+	const synopsis = "run [--env NAME] [--profile NAME] [--timeout TIME] PROGRAM [ARGUMENTS]"
 
 	// What follows the program's name is for the program, even if it looks like an option.
 	args, _, err := a.parseOptions(flags, args, synopsis)
@@ -78,7 +78,7 @@ func (a *App) launch(ctx context.Context, opts options, args []string) (int, err
 
 	allowCoreDump := coredump.Forbid()
 
-	secrets, err := readOrCancel(ctx, client, program.Name)
+	secrets, err := readOrCancel(ctx, client, opts, program.Name)
 	if err != nil {
 		return 0, err
 	}
@@ -122,10 +122,10 @@ func (a *App) supervise() (int, error) {
 	return code, nil
 }
 
-// readOrCancel reads a program's secrets, but stops when the user presses Ctrl-C. When it
-// returns, signals have their usual effect again, ready for the program to start.
-func readOrCancel(ctx context.Context, client *credrun.Client, name string) (*credrun.Secrets, error) {
-	ctx, stop := interrupt.Context(ctx)
+// readOrCancel reads a program's secrets, but stops when the user presses Ctrl-C, or when the time
+// for it is over. When it returns, signals have their usual effect again, ready for the program to start.
+func readOrCancel(ctx context.Context, client *credrun.Client, opts options, name string) (*credrun.Secrets, error) {
+	ctx, stop := opts.limit(ctx)
 	defer stop()
 
 	secrets, err := client.Read(ctx, name)

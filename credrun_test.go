@@ -76,6 +76,7 @@ func setup(t *testing.T) stores {
 	t.Setenv("HOME", home)
 	t.Setenv("USERPROFILE", home) // its name on Windows
 	t.Setenv("XDG_CONFIG_HOME", "")
+	t.Setenv("CREDRUN_CONFIG", "")
 	t.Setenv("XDG_STATE_HOME", "")
 	t.Chdir(t.TempDir())
 

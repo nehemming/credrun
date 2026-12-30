@@ -289,9 +289,10 @@ func (a *App) check(ctx context.Context, opts options, args []string) (int, erro
 
 	flags := newFlags("check")
 	envFlag(flags, &opts)
+	timeoutFlag(flags, &opts)
 	flags.BoolVar(&verbose, "v", false, "also list the secrets that can be read")
 
-	args, err := a.parse(flags, args, "check [-v] [--env NAME] [NAME...]", 0, -1)
+	args, err := a.parse(flags, args, "check [-v] [--env NAME] [--timeout TIME] [NAME...]", 0, -1)
 	if err != nil {
 		return 0, err
 	}
@@ -300,6 +301,9 @@ func (a *App) check(ctx context.Context, opts options, args []string) (int, erro
 	if err != nil {
 		return 0, err
 	}
+
+	ctx, stop := opts.limit(ctx)
+	defer stop()
 
 	results, err := client.Check(ctx, args...)
 	if err != nil {

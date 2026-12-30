@@ -27,7 +27,8 @@ import (
 )
 
 func (a *App) edit(ctx context.Context, opts options, args []string) (int, error) {
-	if _, err := a.parse(newFlags("edit"), args, "edit", 0, 0); err != nil {
+	args, err := a.parse(newFlags("edit"), args, "edit [EDITOR]", 0, 1)
+	if err != nil {
 		return 0, err
 	}
 
@@ -37,14 +38,13 @@ func (a *App) edit(ctx context.Context, opts options, args []string) (int, error
 		}
 	}
 
-	// An editor setting can include arguments, such as "code --wait".
-	editor := strings.Fields(os.Getenv("VISUAL"))
-	if len(editor) == 0 {
-		editor = strings.Fields(os.Getenv("EDITOR"))
-	}
+	// An editor can include arguments, such as "code --wait".
+	var editor []string
 
-	if len(editor) == 0 {
-		editor = []string{"vi"}
+	for _, choice := range append(args, os.Getenv("VISUAL"), os.Getenv("EDITOR"), "vi") {
+		if editor = strings.Fields(choice); len(editor) > 0 {
+			break
+		}
 	}
 
 	cmd := exec.CommandContext(ctx, editor[0], append(editor[1:], opts.config)...) //nolint:gosec // the user's editor
@@ -135,7 +135,7 @@ func withdraw(store *trust.Store) error {
 
 // runsCode matches variables that commonly make a program run code or commands. There are
 // others, so this only draws attention to these.
-var runsCode = regexp.MustCompile(`^(PATH|HOME|SHELL|ENV|BASH_ENV|ZDOTDIR|IFS|(DYLD|LD|GIT|PYTHON|NODE|NPM|RUBY|PERL5?|JAVA|JDK|XDG)_?.*|` +
+var runsCode = regexp.MustCompile(`^(PATH|HOME|SHELL|ENV|BASH_ENV|ZDOTDIR|IFS|(DYLD|LD|GIT|PYTHON|NODE|NPM|RUBY|PERL5?|JAVA|JDK|XDG|CREDRUN)_?.*|` +
 	`.*(EDITOR|PAGER|BROWSER|VISUAL|ASKPASS|_OPTS|_OPTIONS|_COMMAND))$`)
 
 // summarize shows what a project file asks for, with the text of its templates.
