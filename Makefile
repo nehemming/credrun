@@ -76,6 +76,14 @@ $(SDK):
 snapshot: $(TOOLS) $(SDK) ## Build all of a release in dist, without publishing
 	CROSS_CC='$(CROSS)' $(GORELEASER) release --snapshot --clean
 
+# This makes only the installer again, with the same program.
+.PHONY: next-msi
+next-msi: ## Make a second Windows installer from "make snapshot", with the same version, to test replacing the first
+	mkdir -p dist/next/program
+	cp dist/windows_windows_amd64_v1/credrun.exe dist/next/program
+	version=$$(jq -r '.tag | ltrimstr("v") | split("-")[0]' dist/metadata.json) && \
+		sh installer/build-msi.sh '$(CURDIR)/dist/next/program/credrun.exe' amd64 "$$version" true
+
 .PHONY: test-deb
 test-deb: ## Install and remove the package from "make snapshot" in the oldest supported Ubuntu and Debian
 	@set -e; for image in ubuntu:22.04 debian:12; do echo "$$image"; \

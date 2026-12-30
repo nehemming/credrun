@@ -2,6 +2,10 @@
 
 Each change is recorded under the version it is released in, when the change is made.
 
+## Unreleased
+
+- On Windows, the installer of a release replaces a release candidate of the same version. Before, both stayed installed.
+
 ## v0.1.1
 
 - The macOS programs are signed with a certificate from Apple, and checked by Apple, so that macOS no longer blocks them.
