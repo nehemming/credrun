@@ -1,7 +1,6 @@
 # AWS Secrets Manager
 
-credrun can read secrets from AWS Secrets Manager. It uses the login that AWS's own tools keep, so if the `aws` command works on your
-computer, you are nearly done.
+credrun can read secrets from AWS Secrets Manager. It uses the login that AWS's own tools keep, so if the `aws` command works on your computer, you are nearly done.
 
 **On this page:** [Set it up](#set-it-up) · [Addresses](#addresses) · [Settings](#settings) · [The settings file](#the-settings-file) · [Which logins work](#which-logins-work) · [If something goes wrong](#if-something-goes-wrong)
 
@@ -14,14 +13,11 @@ computer, you are nearly done.
 
 ### 1. Store a secret
 
-In the [Secrets Manager console](https://console.aws.amazon.com/secretsmanager/), choose **Store a new
-secret** and **Other type of secret**. Each key that you add is a field for credrun. For one value without fields, use the
-**Plaintext** tab.
+In the [Secrets Manager console](https://console.aws.amazon.com/secretsmanager/), choose **Store a new secret** and **Other type of secret**. Each key that you add is a field for credrun. For one value without fields, use the **Plaintext** tab.
 
 ### 2. Allow yourself to read it
 
-You need the permission `secretsmanager:GetSecretValue` for the secret. This policy is for every secret
-whose name starts with `myapp/`:
+You need the permission `secretsmanager:GetSecretValue` for the secret. This policy is for every secret whose name starts with `myapp/`:
 
 ```json
 {
@@ -99,8 +95,7 @@ An address tells credrun where one secret is. You use it after `--ref`, or as `r
 
 ## The settings file
 
-After these steps, the file that `credrun edit` opens has this in it. It also has comments, and the password managers that are turned off.
-You can write it yourself, too:
+After these steps, the file that `credrun edit` opens has this in it. It also has comments, and the password managers that are turned off. You can write it yourself, too:
 
 ```yaml
 providers:
@@ -126,12 +121,9 @@ The three parts are the password manager, the secret and where it is kept, and t
 
 ## Which logins work
 
-**These work:** single sign-on, access keys, and a role (`role_arn`) that starts from either. The keys can be in the variables
-`AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. As with AWS's tools, `AWS_PROFILE` and `AWS_REGION` choose the profile and the region,
-unless you set them in credrun.
+**These work:** single sign-on, access keys, and a role (`role_arn`) that starts from either. The keys can be in the variables `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. As with AWS's tools, `AWS_PROFILE` and `AWS_REGION` choose the profile and the region, unless you set them in credrun.
 
-**These don't:** `aws login`, roles that need a code from a device (`mfa_serial`), and `credential_process`, because that runs another
-program. credrun always connects to AWS itself, so it ignores `endpoint_url`.
+**These don't:** `aws login`, roles that need a code from a device (`mfa_serial`), and `credential_process`, because that runs another program. credrun always connects to AWS itself, so it ignores `endpoint_url`.
 
 ## If something goes wrong
 

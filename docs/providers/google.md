@@ -13,13 +13,11 @@ credrun can read secrets from Google Cloud Secret Manager. It uses the login tha
 
 ### 1. Store a secret
 
-In the [Google Cloud console](https://console.cloud.google.com/security/secret-manager), choose your project. If it
-asks, enable the Secret Manager API. Then choose **Create secret**.
+In the [Google Cloud console](https://console.cloud.google.com/security/secret-manager), choose your project. If it asks, enable the Secret Manager API. Then choose **Create secret**.
 
 ### 2. Allow yourself to read it
 
-You need the role **Secret Manager Secret Accessor** (`roles/secretmanager.secretAccessor`). You can have it for one
-secret, and not the whole project:
+You need the role **Secret Manager Secret Accessor** (`roles/secretmanager.secretAccessor`). You can have it for one secret, and not the whole project:
 
 ```text
 gcloud secrets add-iam-policy-binding database-password --project my-project --member user:you@example.com --role roles/secretmanager.secretAccessor
@@ -81,8 +79,7 @@ An address tells credrun where one secret is. You use it after `--ref`, or as `r
 
 ## The settings file
 
-After these steps, the file that `credrun edit` opens has this in it. It also has comments, and the password managers that are turned off.
-You can write it yourself, too:
+After these steps, the file that `credrun edit` opens has this in it. It also has comments, and the password managers that are turned off. You can write it yourself, too:
 
 ```yaml
 providers:
@@ -107,8 +104,7 @@ The three parts are the password manager, the secret and where it is kept, and t
 
 ## Which logins work
 
-**These work:** the login from step 3, and the key file of a service account. To use another file, set `GOOGLE_APPLICATION_CREDENTIALS` to its
-path.
+**These work:** the login from step 3, and the key file of a service account. To use another file, set `GOOGLE_APPLICATION_CREDENTIALS` to its path.
 
 **These don't:** other kinds, such as workload identity, because those can get a login from another program or address.
 

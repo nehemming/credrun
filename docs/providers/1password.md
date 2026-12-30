@@ -12,8 +12,7 @@ credrun can read secrets from the 1Password app on your computer. You approve ea
 
 ### 1. Let other apps connect
 
-In the 1Password app, open **Settings > Developer** and turn on **Integrate with other apps**. To approve with Touch ID on a Mac, turn it on in
-**Settings > Security**.
+In the 1Password app, open **Settings > Developer** and turn on **Integrate with other apps**. To approve with Touch ID on a Mac, turn it on in **Settings > Security**.
 
 ### 2. Tell credrun
 
@@ -66,8 +65,7 @@ Names can have letters, digits, spaces, `-`, `_` and `.`. For any others, use th
 
 ## The settings file
 
-After these steps, the file that `credrun edit` opens has this in it. It also has comments, and the password managers that are turned off.
-You can write it yourself, too:
+After these steps, the file that `credrun edit` opens has this in it. It also has comments, and the password managers that are turned off. You can write it yourself, too:
 
 ```yaml
 providers:
@@ -92,8 +90,7 @@ The three parts are the password manager, the secret and where it is kept, and t
 
 ## Approving
 
-1Password asks each time that credrun runs, once for each account that the program needs. If you have several accounts,
-[add a provider for each](../password-managers.md#use-two-accounts).
+1Password asks each time that credrun runs, once for each account that the program needs. If you have several accounts, [add a provider for each](../password-managers.md#use-two-accounts).
 
 An approval lets credrun read your whole account for a moment. The [security guide](../security.md#1password) explains how it limits that.
 

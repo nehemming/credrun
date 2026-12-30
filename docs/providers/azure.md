@@ -1,7 +1,6 @@
 # Azure Key Vault
 
-credrun can read secrets from Azure Key Vault. There is no login to set up: your browser opens when credrun needs a secret, and you choose
-your account.
+credrun can read secrets from Azure Key Vault. There is no login to set up: your browser opens when credrun needs a secret, and you choose your account.
 
 **On this page:** [Set it up](#set-it-up) · [Addresses](#addresses) · [Settings](#settings) · [The settings file](#the-settings-file) · [Signing in](#signing-in) · [If your organization needs its own app](#if-your-organization-needs-its-own-app) · [If something goes wrong](#if-something-goes-wrong)
 
@@ -14,13 +13,11 @@ your account.
 
 ### 1. Store a secret
 
-In the [Azure portal](https://portal.azure.com), open your key vault, choose **Objects > Secrets**, and then
-**Generate/Import**.
+In the [Azure portal](https://portal.azure.com), open your key vault, choose **Objects > Secrets**, and then **Generate/Import**.
 
 ### 2. Allow yourself to read it
 
-You need the role **Key Vault Secrets User** for the vault. If the vault uses access policies instead of roles, you
-need the secret permission **Get**.
+You need the role **Key Vault Secrets User** for the vault. If the vault uses access policies instead of roles, you need the secret permission **Get**.
 
 ### 3. Tell credrun
 
@@ -72,8 +69,7 @@ An address tells credrun where one secret is. You use it after `--ref`, or as `r
 
 ## The settings file
 
-After these steps, the file that `credrun edit` opens has this in it. It also has comments, and the password managers that are turned off.
-You can write it yourself, too:
+After these steps, the file that `credrun edit` opens has this in it. It also has comments, and the password managers that are turned off. You can write it yourself, too:
 
 ```yaml
 providers:
@@ -98,16 +94,13 @@ The three parts are the password manager, the secret and where it is kept, and t
 
 ## Signing in
 
-Your browser opens each time that credrun reads secrets from Azure. A program with several secrets asks once, and the next run asks again,
-because credrun does not keep the login.
+Your browser opens each time that credrun reads secrets from Azure. A program with several secrets asks once, and the next run asks again, because credrun does not keep the login.
 
 It does not use the login of the `az` command, because it would have to run `az` to get it.
 
 ## If your organization needs its own app
 
-Some organizations don't allow the app that credrun uses to sign in. Then an administrator can register one, and you use its ID as
-`client_id`. The app needs the platform **Mobile and desktop applications** with the
-redirect address `http://localhost`, and the delegated permission `user_impersonation` for Azure Key Vault.
+Some organizations don't allow the app that credrun uses to sign in. Then an administrator can register one, and you use its ID as `client_id`. The app needs the platform **Mobile and desktop applications** with the redirect address `http://localhost`, and the delegated permission `user_impersonation` for Azure Key Vault.
 
 ## If something goes wrong
 

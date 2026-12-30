@@ -1,7 +1,6 @@
 # Commands
 
-This describes every command of credrun in full. The [README](../README.md) shows how to use them together, and
-[Configuration](configuration.md) describes the file that they work with.
+This describes every command of credrun in full. The [README](../README.md) shows how to use them together, and [Configuration](configuration.md) describes the file that they work with.
 
 | Command | What it does |
 | --- | --- |
@@ -33,12 +32,10 @@ This describes every command of credrun in full. The [README](../README.md) show
 
 What is the same for all of them:
 
-- **Options can be before or after a command's arguments**, with one `-` or two, and as `--env prod` or `--env=prod`. After `--`,
-  everything is an argument. For the program that credrun runs, everything after its name belongs to the program.
+- **Options can be before or after a command's arguments**, with one `-` or two, and as `--env prod` or `--env=prod`. After `--`, everything is an argument. For the program that credrun runs, everything after its name belongs to the program.
 - **A command that succeeds prints nothing**, unless you asked to see something. Problems go to standard error.
 - **No command shows the value of a secret**, except that a program can print what it is given.
-- **A command that changes the configuration** keeps your comments and the order of the file. It checks the result first, and
-  changes nothing if that would not be valid.
+- **A command that changes the configuration** keeps your comments and the order of the file. It checks the result first, and changes nothing if that would not be valid.
 
 ## credrun
 
@@ -52,18 +49,13 @@ credrun --help
 
 **Description**
 
-credrun finds `PROGRAM` in the configuration, by exactly that name. It reads the secrets that the entry lists, asking each
-password manager once. Then it starts the program with your own environment and those values. If a variable is in both, the one
-from the configuration wins.
+credrun finds `PROGRAM` in the configuration, by exactly that name. It reads the secrets that the entry lists, asking each password manager once. Then it starts the program with your own environment and those values. If a variable is in both, the one from the configuration wins.
 
 - If the entry has [`run`](configuration.md#programs), that is what starts, with your arguments after its own.
 - credrun looks for the program before it reads any secret, so a typing mistake does not make you approve anything.
-- On macOS and Linux, credrun turns into the program, so it has the same process ID and nothing of credrun is left. If the program
-  needs [files](configuration.md#files), a credrun process without secrets waits, to delete them. On Windows, credrun
-  always waits.
+- On macOS and Linux, credrun turns into the program, so it has the same process ID and nothing of credrun is left. If the program needs [files](configuration.md#files), a credrun process without secrets waits, to delete them. On Windows, credrun always waits.
 - If any secret cannot be read, the program does not start.
-- For `docker`, the secrets are for the container that the command makes, and not for `docker`. See
-  [Docker](docker.md).
+- For `docker`, the secrets are for the container that the command makes, and not for `docker`. See [Docker](docker.md).
 - In a directory with an approved [project file](common-tasks.md#share-a-project-with-your-team), the programs in it replace your own of the same name.
 
 If a program has the name of one of credrun's commands, use [`credrun run`](#credrun-run).
@@ -105,8 +97,7 @@ credrun --profile terraform ./plan.sh
 | `VISUAL`, `EDITOR` | The editor for [`credrun edit`](#credrun-edit) |
 | `COMPOSE_FILE` | The Compose file, as `docker compose` uses it |
 
-Password managers have variables of their own, such as `VAULT_TOKEN` or `AWS_PROFILE`. The [guides](password-managers.md)
-list them.
+Password managers have variables of their own, such as `VAULT_TOKEN` or `AWS_PROFILE`. The [guides](password-managers.md) list them.
 
 **Files**
 
@@ -128,8 +119,7 @@ credrun init [--project]
 
 **Description**
 
-The new file lists every password manager that credrun supports, each with `enabled: false` and its settings empty. It has comments
-that say what each section is for. It asks nothing, and connects to nothing.
+The new file lists every password manager that credrun supports, each with `enabled: false` and its settings empty. It has comments that say what each section is for. It asks nothing, and connects to nothing.
 
 It never changes a file that exists: that is an error.
 
@@ -155,8 +145,7 @@ credrun provider ls
 
 **Description**
 
-The columns are the name, the type, whether it is enabled, and whether it is the default. A name can be of your own choice, so several
-can have the same type.
+The columns are the name, the type, whether it is enabled, and whether it is the default. A name can be of your own choice, so several can have the same type.
 
 **Examples**
 
@@ -183,8 +172,7 @@ credrun provider configure NAME [--type TYPE] [--set SETTING=VALUE]... [--defaul
 
 `NAME` is one of the names that [`credrun provider ls`](#credrun-provider-ls) shows, or a new one of your own with `--type`.
 
-Without `--set`, it asks for each setting. Press Enter to keep the value that is there, or to leave out an optional setting. With `--set`,
-it asks nothing, and changes only the settings that you give. It does not connect to the password manager.
+Without `--set`, it asks for each setting. Press Enter to keep the value that is there, or to leave out an optional setting. With `--set`, it asks nothing, and changes only the settings that you give. It does not connect to the password manager.
 
 The first provider that you set up becomes the default. That also happens if the default one is turned off.
 
@@ -222,8 +210,7 @@ credrun provider enable NAME
 
 **Description**
 
-It fails, and changes nothing, if a setting that the provider needs is empty. If there is no default provider, or that is turned off, this one
-becomes the default.
+It fails, and changes nothing, if a setting that the provider needs is empty. If there is no default provider, or that is turned off, this one becomes the default.
 
 **Examples**
 
@@ -241,8 +228,7 @@ credrun provider disable NAME
 
 **Description**
 
-credrun does not connect to a provider that is off. Its secrets stay in the configuration, but a program that needs one does
-not start.
+credrun does not connect to a provider that is off. Its secrets stay in the configuration, but a program that needs one does not start.
 
 **Examples**
 
@@ -260,8 +246,7 @@ credrun provider default NAME
 
 **Description**
 
-This changes [`default_provider`](configuration.md#default_provider). It has to be a provider that is enabled. Each secret without a
-`provider` of its own is then looked for there, including the ones that you added before.
+This changes [`default_provider`](configuration.md#default_provider). It has to be a provider that is enabled. Each secret without a `provider` of its own is then looked for there, including the ones that you added before.
 
 **Examples**
 
@@ -279,9 +264,7 @@ credrun provider login NAME
 
 **Description**
 
-Only [Keeper](providers/keeper.md) needs this. The others use the login of their own tools, or ask you each time. It asks for the one-time
-token that Keeper shows, exchanges it for a key, and keeps the key in a file that only you can read. The token is not an option, so
-that it does not stay in your shell's history.
+Only [Keeper](providers/keeper.md) needs this. The others use the login of their own tools, or ask you each time. It asks for the one-time token that Keeper shows, exchanges it for a key, and keeps the key in a file that only you can read. The token is not an option, so that it does not stay in your shell's history.
 
 **Examples**
 
@@ -322,11 +305,9 @@ credrun secret add NAME --ref ADDRESS [--provider NAME]
 
 **Description**
 
-This adds an entry to [`secrets`](configuration.md#secrets). The secret itself stays in the password manager, and this does not
-read it: use [`credrun check`](#credrun-check) for that. The name can have letters, digits, `-` and `_`.
+This adds an entry to [`secrets`](configuration.md#secrets). The secret itself stays in the password manager, and this does not read it: use [`credrun check`](#credrun-check) for that. The name can have letters, digits, `-` and `_`.
 
-It checks the form of the address. If that looks like the secret itself, nothing is added. A name that exists is not
-changed: use [`credrun edit`](#credrun-edit).
+It checks the form of the address. If that looks like the secret itself, nothing is added. A name that exists is not changed: use [`credrun edit`](#credrun-edit).
 
 | Option | Meaning |
 | --- | --- |
@@ -355,8 +336,7 @@ credrun add NAME [--run PROGRAM] [--secret VARIABLE=SECRET]... [--var VARIABLE=V
 
 **Description**
 
-This adds an entry to [`programs`](configuration.md#programs), or adds variables to one that exists. It does not change a variable
-that is there already. `NAME` is what you will type after `credrun`. It needs at least one of `--secret`, `--var` and `--run`.
+This adds an entry to [`programs`](configuration.md#programs), or adds variables to one that exists. It does not change a variable that is there already. `NAME` is what you will type after `credrun`. It needs at least one of `--secret`, `--var` and `--run`.
 
 | Option | Meaning |
 | --- | --- |
@@ -393,9 +373,7 @@ credrun container add NAME (--image IMAGE | --compose DIRECTORY) --secret FILE=S
 
 **Description**
 
-This adds an entry to [`containers`](configuration.md#containers). Each secret is a file in `/run/secrets` in the container. After this,
-`credrun docker run` or `credrun docker compose up` gives the container its secrets. The name is only for you, and for `--profile`. An entry that
-exists is not changed.
+This adds an entry to [`containers`](configuration.md#containers). Each secret is a file in `/run/secrets` in the container. After this, `credrun docker run` or `credrun docker compose up` gives the container its secrets. The name is only for you, and for `--profile`. An entry that exists is not changed.
 
 | Option | Meaning |
 | --- | --- |
@@ -427,8 +405,7 @@ credrun run [--env NAME] [--profile NAME] PROGRAM [ARGUMENTS]
 
 **Description**
 
-This does the same as [`credrun PROGRAM`](#credrun). Use it for a program that is called, for example, `add` or `help`, and in
-scripts, where a later version of credrun could have a new command with your program's name.
+This does the same as [`credrun PROGRAM`](#credrun). Use it for a program that is called, for example, `add` or `help`, and in scripts, where a later version of credrun could have a new command with your program's name.
 
 | Option | Meaning |
 | --- | --- |
@@ -451,9 +428,7 @@ credrun ls
 
 **Description**
 
-The columns are the name, what it is for, whether it is from your file or a project's, the variables and files that it gets, and the names of
-its secrets. It reads no secrets. It includes the entries of a [project file](configuration.md#project-files) for the current
-directory, and marks them if you have not approved it.
+The columns are the name, what it is for, whether it is from your file or a project's, the variables and files that it gets, and the names of its secrets. It reads no secrets. It includes the entries of a [project file](configuration.md#project-files) for the current directory, and marks them if you have not approved it.
 
 **Examples**
 
@@ -471,8 +446,7 @@ credrun show [--env NAME] NAME
 
 **Description**
 
-There is one line for each variable or file, with its kind and value. For a secret, that is its name and address. It reads no secrets.
-If a secret has several environments, choose one with `--env`.
+There is one line for each variable or file, with its kind and value. For a secret, that is its name and address. It reads no secrets. If a secret has several environments, choose one with `--env`.
 
 | Option | Meaning |
 | --- | --- |
@@ -494,9 +468,7 @@ credrun check [-v] [--env NAME] [NAME...]
 
 **Description**
 
-This asks the password managers for the secrets of these programs and containers, or of all of them if you name none. You may have to
-approve. It prints each secret that cannot be read, with the reason, and nothing if all can. It checks every environment,
-unless you choose one.
+This asks the password managers for the secrets of these programs and containers, or of all of them if you name none. You may have to approve. It prints each secret that cannot be read, with the reason, and nothing if all can. It checks every environment, unless you choose one.
 
 | Option | Meaning |
 | --- | --- |
@@ -522,8 +494,7 @@ credrun where TEXT
 
 **Description**
 
-This finds each secret whose name or address contains `TEXT`, in capital or small letters. It lists the programs and containers that use it. It reads
-no secrets.
+This finds each secret whose name or address contains `TEXT`, in capital or small letters. It lists the programs and containers that use it. It reads no secrets.
 
 **Examples**
 
@@ -541,9 +512,7 @@ credrun edit
 
 **Description**
 
-The editor is `$VISUAL`, then `$EDITOR`, then `vi`. It can have arguments, such as `code --wait`. It has to stay open until you have
-finished. Then credrun checks the file, and reports a mistake. Your changes are saved in any case. If there is no configuration
-file, it creates one first, as [`credrun init`](#credrun-init) does.
+The editor is `$VISUAL`, then `$EDITOR`, then `vi`. It can have arguments, such as `code --wait`. It has to stay open until you have finished. Then credrun checks the file, and reports a mistake. Your changes are saved in any case. If there is no configuration file, it creates one first, as [`credrun init`](#credrun-init) does.
 
 **Examples**
 
@@ -561,14 +530,11 @@ credrun import [--provider NAME] --item ITEM --name NAME [--program NAME] FILE
 
 **Description**
 
-Each value becomes a field of the new item, and a secret in your configuration. `FILE` can be `-`, for standard input. This works with
-Vault and OpenBao, and with 1Password.
+Each value becomes a field of the new item, and a secret in your configuration. `FILE` can be `-`, for standard input. This works with Vault and OpenBao, and with 1Password.
 
-It reads lines of the form `NAME=value`, with or without `export` before them, and with or without quotes. It skips comments and empty values.
-It does not replace `$NAME` in a value.
+It reads lines of the form `NAME=value`, with or without `export` before them, and with or without quotes. It skips comments and empty values. It does not replace `$NAME` in a value.
 
-It checks that the configuration can be changed before it stores anything. It does not delete `FILE`: check the result, and then do that
-yourself.
+It checks that the configuration can be changed before it stores anything. It does not delete `FILE`: check the result, and then do that yourself.
 
 | Option | Meaning |
 | --- | --- |
@@ -593,11 +559,9 @@ credrun trust [--yes | --revoke]
 
 **Description**
 
-A [project file](configuration.md#project-files) could ask for any secret that you have named, so credrun does not use one that you have not
-approved. This shows everything in it, with the text of its templates, and asks. It marks variables that commonly make a program run code.
+A [project file](configuration.md#project-files) could ask for any secret that you have named, so credrun does not use one that you have not approved. This shows everything in it, with the text of its templates, and asks. It marks variables that commonly make a program run code.
 
-The approval is for the exact content of the file and its templates. If one changes, approve it again. If there is nothing to approve, this
-does nothing.
+The approval is for the exact content of the file and its templates. If one changes, approve it again. If there is nothing to approve, this does nothing.
 
 | Option | Meaning |
 | --- | --- |
@@ -622,9 +586,7 @@ credrun aliases bash|fish|zsh
 
 **Description**
 
-There is an alias for each program in your own configuration, such as `alias gh='credrun run gh'`. If you have containers, there is one
-for `docker`. Programs from a project file have none, because the alias would stay after you leave the project. Aliases work only in an
-interactive shell, and not in scripts.
+There is an alias for each program in your own configuration, such as `alias gh='credrun run gh'`. If you have containers, there is one for `docker`. Programs from a project file have none, because the alias would stay after you leave the project. Aliases work only in an interactive shell, and not in scripts.
 
 **Examples**
 
@@ -650,14 +612,11 @@ credrun completion bash|fish|powershell|zsh [--install]
 
 **Description**
 
-With this, the Tab key completes credrun's commands and options, and the names in your configuration: programs, containers, secrets,
-providers and environments. After the name of a program, it completes what that program would, as in `credrun git sta`. In bash, that needs the
-package `bash-completion`.
+With this, the Tab key completes credrun's commands and options, and the names in your configuration: programs, containers, secrets, providers and environments. After the name of a program, it completes what that program would, as in `credrun git sta`. In bash, that needs the package `bash-completion`.
 
 It only reads your configuration. It never asks a password manager. It leaves out project files that you have not approved.
 
-With `--install`, credrun adds one line to the file that your shell reads when it starts. Open a new terminal to use it. If the line is there
-already, nothing changes. The line asks the installed credrun for its script, so there is nothing to do after an update.
+With `--install`, credrun adds one line to the file that your shell reads when it starts. Open a new terminal to use it. If the line is there already, nothing changes. The line asks the installed credrun for its script, so there is nothing to do after an update.
 
 | Shell | The file |
 | --- | --- |
@@ -695,8 +654,7 @@ credrun version
 
 **Description**
 
-The checksum is the SHA-256 of the program file. You can compare it with `SHA256SUMS` in the release. `credrun --version` prints only the
-version. This works even in a copy that does not match its release.
+The checksum is the SHA-256 of the program file. You can compare it with `SHA256SUMS` in the release. `credrun --version` prints only the version. This works even in a copy that does not match its release.
 
 **Examples**
 
@@ -714,12 +672,9 @@ credrun verify
 
 **Description**
 
-This downloads the checksums of the release with the same version, and compares. It prints nothing if they match. A released copy
-does the same by itself, the first time that it runs. A copy that you built yourself has nothing to compare with, so this
-fails.
+This downloads the checksums of the release with the same version, and compares. It prints nothing if they match. A released copy does the same by itself, the first time that it runs. A copy that you built yourself has nothing to compare with, so this fails.
 
-It finds a damaged copy, but a fake one could leave the check out. [Checking a release](install.md#check-a-download) shows how to
-be sure.
+It finds a damaged copy, but a fake one could leave the check out. [Checking a release](install.md#check-a-download) shows how to be sure.
 
 **Examples**
 

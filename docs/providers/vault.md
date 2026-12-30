@@ -1,7 +1,6 @@
 # Vault and OpenBao
 
-credrun can read secrets from HashiCorp Vault and from OpenBao, which work in the same way. This page uses the `vault` command. For OpenBao,
-write `bao` instead. In credrun, both are called `vault`.
+credrun can read secrets from HashiCorp Vault and from OpenBao, which work in the same way. This page uses the `vault` command. For OpenBao, write `bao` instead. In credrun, both are called `vault`.
 
 **On this page:** [Set it up](#set-it-up) · [Addresses](#addresses) · [Settings](#settings) · [The settings file](#the-settings-file) · [If something goes wrong](#if-something-goes-wrong)
 
@@ -17,8 +16,7 @@ No server? The [practice run](../practice.md) starts one on your own computer.
 
 ### 1. Store a secret
 
-This reads the value from the keyboard, so that it doesn't stay in your terminal's history. Type the value, and press Ctrl-D twice, without
-pressing Enter:
+This reads the value from the keyboard, so that it doesn't stay in your terminal's history. Type the value, and press Ctrl-D twice, without pressing Enter:
 
 ```text
 vault kv put kv/myapp/database password=-
@@ -26,8 +24,7 @@ vault kv put kv/myapp/database password=-
 
 ### 2. Allow yourself to read it
 
-This policy allows only reading, and only below `myapp`. The part `data/` is there for version 2 of the engine, and
-not for version 1:
+This policy allows only reading, and only below `myapp`. The part `data/` is there for version 2 of the engine, and not for version 1:
 
 ```text
 path "kv/data/myapp/*" {
@@ -85,8 +82,7 @@ An address tells credrun where one secret is. You use it after `--ref`, or as `r
 | --- | --- |
 | `kv/myapp/database#password` | The mount, the path, and the field, which it always needs |
 
-Write the path as `vault kv get` does, without the `data/` of version 2. credrun finds out which version it is. It reads only the KV engine,
-and always the newest value.
+Write the path as `vault kv get` does, without the `data/` of version 2. credrun finds out which version it is. It reads only the KV engine, and always the newest value.
 
 ## Settings
 
@@ -97,8 +93,7 @@ and always the newest value.
 
 ## The settings file
 
-After these steps, the file that `credrun edit` opens has this in it. It also has comments, and the password managers that are turned off.
-You can write it yourself, too:
+After these steps, the file that `credrun edit` opens has this in it. It also has comments, and the password managers that are turned off. You can write it yourself, too:
 
 ```yaml
 providers:

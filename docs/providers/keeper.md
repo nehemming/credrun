@@ -1,7 +1,6 @@
 # Keeper
 
-credrun can read secrets from Keeper, through a part of it called Keeper Secrets Manager. You give credrun access once, and after that it
-works without asking.
+credrun can read secrets from Keeper, through a part of it called Keeper Secrets Manager. You give credrun access once, and after that it works without asking.
 
 **On this page:** [Set it up](#set-it-up) · [Addresses](#addresses) · [Settings](#settings) · [The settings file](#the-settings-file) · [Where the key is kept](#where-the-key-is-kept) · [If something goes wrong](#if-something-goes-wrong)
 
@@ -14,8 +13,7 @@ works without asking.
 
 ### 1. Choose what credrun can see
 
-Put the records that it needs in a shared folder. In the Keeper Vault, open **Secrets Manager** and choose **Create Application**. Choose
-that folder, and let the application only view it. credrun can't see anything else in your vault.
+Put the records that it needs in a shared folder. In the Keeper Vault, open **Secrets Manager** and choose **Create Application**. Choose that folder, and let the application only view it. credrun can't see anything else in your vault.
 
 ### 2. Copy the one-time token
 
@@ -76,8 +74,7 @@ Keeper has no settings. Everything that credrun needs comes from the one-time to
 
 ## The settings file
 
-After these steps, the file that `credrun edit` opens has this in it. It also has comments, and the password managers that are turned off.
-You can write it yourself, too:
+After these steps, the file that `credrun edit` opens has this in it. It also has comments, and the password managers that are turned off. You can write it yourself, too:
 
 ```yaml
 providers:
@@ -101,8 +98,7 @@ The three parts are the password manager, the secret and where it is kept, and t
 
 ## Where the key is kept
 
-The key is in `~/.local/state/credrun/login-keeper.json`, which only you can read. Whoever has that file can read what you shared with the
-application, so share only what credrun needs.
+The key is in `~/.local/state/credrun/login-keeper.json`, which only you can read. Whoever has that file can read what you shared with the application, so share only what credrun needs.
 
 - **To use another computer**, or if the file is lost, add a device to the application in Keeper, and log in with its token.
 - **To take access away**, remove the device in Keeper, and delete the file.

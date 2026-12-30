@@ -1,7 +1,6 @@
 # Practice run
 
-This lets you try credrun from start to finish without an account, and without any real secrets. You start a small OpenBao server on your
-own computer to play the part of your password manager. It keeps everything in memory, so when you stop it, it is gone.
+This lets you try credrun from start to finish without an account, and without any real secrets. You start a small OpenBao server on your own computer to play the part of your password manager. It keeps everything in memory, so when you stop it, it is gone.
 
 You need [credrun](install.md), [Docker](https://www.docker.com), and a Mac or Linux computer.
 
@@ -49,8 +48,7 @@ credrun secret add demo-password --ref "secret/demo#password"
 
 ## 4. Say what a program needs
 
-`printenv` is a small program that prints a variable that it was given, so it is a good way to see what credrun does. This gives it the
-token, and a region, which is not secret:
+`printenv` is a small program that prints a variable that it was given, so it is a good way to see what credrun does. This gives it the token, and a region, which is not secret:
 
 ```bash
 credrun add printenv --secret DEMO_TOKEN=demo-token --var DEMO_REGION=eu-west-2
@@ -113,12 +111,10 @@ credrun read the token from the server and gave it to `printenv`. Nothing saved 
 
 ## Finish
 
-The [Docker](docker.md) and [Go](go.md) guides continue from here, so keep the server if you want to try those. When you have
-finished, stop it:
+The [Docker](docker.md) and [Go](go.md) guides continue from here, so keep the server if you want to try those. When you have finished, stop it:
 
 ```bash
 docker stop practice
 ```
 
-The names that you added are still in your settings. To remove them, use `credrun edit`. Then
-[connect your own password manager](password-managers.md).
+The names that you added are still in your settings. To remove them, use `credrun edit`. Then [connect your own password manager](password-managers.md).
