@@ -14,15 +14,21 @@ builds:
     env:
       - CGO_ENABLED=1
       - 'CC={{ if isEnvSet "CROSS_CC" }}{{ .Env.CROSS_CC }} {{ if eq .Arch "amd64" }}x86_64{{ else }}aarch64{{ end }}-macos.13.0{{ end }}'
-    flags: &flags [-trimpath]
+    # The Makefile sets MODFILE, to leave out a large part of the 1Password SDK that is not used.
+    flags: &flags
+      - -trimpath
+      - '{{ if isEnvSet "MODFILE" }}-modfile={{ .Env.MODFILE }}{{ else }}-mod=readonly{{ end }}'
     ldflags: &ldflags
-      - -s -w
+      # These leave out debug information. For Linux, the C compiler has to be told as well.
+      - -s -w{{ if eq .Os "linux" }} -extldflags=-Wl,-s{{ end }}
       - -X main.version=v{{ .Version }}
       - -X main.commit={{ .FullCommit }}
       # Only a real release is official. It checks itself against its published checksum.
       - -X main.official={{ if .IsSnapshot }}no{{ else }}yes{{ end }}
     hooks:
-      post: sh installer/sign-macos.sh "{{ .Path }}"
+      post:
+        - sh installer/sign-macos.sh "{{ .Path }}"
+        - &check '{{ if isEnvSet "MODFILE" }}sh installer/check.sh "{{ .Path }}" {{ .Os }}{{ else }}go version{{ end }}'
 
   - id: linux
     main: ./cmd/credrun
@@ -34,6 +40,8 @@ builds:
       - 'CC={{ if isEnvSet "CROSS_CC" }}{{ .Env.CROSS_CC }} {{ if eq .Arch "amd64" }}x86_64{{ else }}aarch64{{ end }}-linux-gnu.2.34{{ end }}'
     flags: *flags
     ldflags: *ldflags
+    hooks:
+      post: [*check]
 
   - id: windows
     main: ./cmd/credrun
@@ -44,9 +52,11 @@ builds:
     ldflags: *ldflags
     hooks:
       # Only GoReleaser Pro can make an installer. Windows has no sh, and does not need one here.
-      post: >-
-        {{ if eq .Runtime.Goos "windows" }}go version{{ else }}sh installer/build-msi.sh
-        "{{ .Path }}" {{ .Arch }} {{ .Major }}.{{ .Minor }}.{{ .Patch }} {{ .IsSnapshot }}{{ end }}
+      post:
+        - *check
+        - >-
+          {{ if eq .Runtime.Goos "windows" }}go version{{ else }}sh installer/build-msi.sh
+          "{{ .Path }}" {{ .Arch }} {{ .Major }}.{{ .Minor }}.{{ .Patch }} {{ .IsSnapshot }}{{ end }}
 
 # The programs are published as they are, so that a checksum is of the program itself.
 archives:

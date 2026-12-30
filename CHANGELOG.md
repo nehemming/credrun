@@ -2,7 +2,7 @@
 
 Each change is recorded under the version it is released in, when the change is made.
 
-## Unreleased
+## v0.1.0
 
 - First version: run programs with secrets from AWS Secrets Manager, Azure Key Vault, Google Cloud Secret Manager, Keeper, 1Password, and Vault or OpenBao.
 - `credrun init` lists every password manager, turned off, and `credrun provider configure` sets one up.
@@ -10,6 +10,7 @@ Each change is recorded under the version it is released in, when the change is 
 - `credrun help COMMAND`, and a full reference of the commands and the configuration in `docs`.
 - Secrets for Docker containers, by image or by Compose file.
 - The Go package `github.com/nehemming/credrun`, for programs that read secrets themselves.
-- Linux and Windows.
+- macOS, Linux and Windows.
 - Installers: a Homebrew cask, a package for Ubuntu and Debian, and an MSI for Windows.
+- Programs of about 12 MB, without debug information or the parts of the 1Password SDK that credrun does not use.
 - Released programs refuse to run unless they match their published checksum.
