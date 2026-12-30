@@ -2,7 +2,7 @@
 
 Each change is recorded under the version it is released in, when the change is made.
 
-## Unreleased
+## v0.1.1
 
 - The macOS programs are signed with a certificate from Apple, and checked by Apple, so that macOS no longer blocks them.
 - Each release has its Sigstore signature as a file, `credrun.sigstore.json`, which now covers `SHA256SUMS` too. Every file is checked against it before the release is published.
