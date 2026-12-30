@@ -256,6 +256,8 @@ func (a *AWS) assume(w http.ResponseWriter, r *http.Request) {
 
 	keys := a.issue("ASIAROLE" + form.Get("DurationSeconds"))
 
+	w.Header().Set("Content-Type", "text/xml")
+
 	_, _ = fmt.Fprintf(w, `<AssumeRoleResponse xmlns="https://sts.amazonaws.com/doc/2011-06-15/"><AssumeRoleResult>`+
 		`<AssumedRoleUser><Arn>x</Arn></AssumedRoleUser><Credentials><AccessKeyId>%s</AccessKeyId><SecretAccessKey>%s</SecretAccessKey>`+
 		`<SessionToken>%s</SessionToken><Expiration>2044-04-04T07:00:01Z</Expiration></Credentials></AssumeRoleResult></AssumeRoleResponse>`,

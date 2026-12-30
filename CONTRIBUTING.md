@@ -166,31 +166,35 @@ them free of anything that only one such tool, or only GitHub, understands.
 The release workflow does the rest, and stops at the first problem:
 
 1. It runs every check.
-2. It builds the Linux programs with [GoReleaser](https://goreleaser.com), on Linux computers of GitHub's, because the
-   1Password SDK needs a C compiler for Linux. It puts each in a package for Ubuntu and Debian.
-3. It makes sure that the tag is a version, and that its commit is on `main`.
-4. It builds the macOS and Windows programs and the Windows installer with GoReleaser on a Mac, calculates the
-   SHA-256 checksum of every file, and uploads them as a draft with `SHA256SUMS`.
-5. It records a signed statement that this workflow made those programs from that commit.
-6. It publishes the draft.
-7. It copies the new cask to [homebrew-tap](https://github.com/nehemming/homebrew-tap), unless this is a pre-release.
+2. It makes sure that the tag is a version, and that its commit is on `main`.
+3. On Linux, it builds every program and installer with [GoReleaser](https://goreleaser.com), calculates the SHA-256 checksum of each,
+   and uploads them as a draft with `SHA256SUMS`.
+4. It records a signed statement that this workflow made those programs from that commit.
+5. It publishes the draft.
+6. It copies the new cask to [homebrew-tap](https://github.com/nehemming/homebrew-tap), unless this is a pre-release.
 
-A version such as `v1.2.3-rc.1` is published as a pre-release. If the workflow fails before step 6, nothing is
+A version such as `v1.2.3-rc.1` is published as a pre-release. If the workflow fails before step 5, nothing is
 published: delete the draft if there is one, and run the workflow again. If the fix needs a new
 commit, use a new version. Never move a tag, because programs check themselves against their
 version's checksums.
 
 GoReleaser makes every copy of credrun, and only `.goreleaser.yaml` says how. `make build` and `make install` build one for your own
-computer. `make snapshot` builds the macOS and Windows parts of a release in `dist`, without publishing. These are
+computer. `make snapshot` builds all of a release in `dist`, on Linux or on a Mac with Apple silicon, without publishing. These are
 snapshots, so they do not check themselves against a release.
 
-The installers only wrap those programs. Their sources are in `installer`:
+No workflow uses a Mac, because GitHub has too few. A release is cross-compiled instead, and `installer` has what that needs:
 
-| File | What makes it | Try it with |
-| --- | --- | --- |
-| Homebrew cask | GoReleaser | `make snapshot` |
-| Windows `.msi` | `wixl`, from `brew install msitools`. `make snapshot` leaves out the installer without it | `make snapshot`. CI installs and removes it on Windows |
-| Linux `.deb` | [nfpm](https://nfpm.goreleaser.com), which GoReleaser is built on | On Linux, `make build`, then `make deb test-deb PROGRAM=bin/credrun` |
+| File | What it is for |
+| --- | --- |
+| `tools.sh` | Downloads [Zig](https://ziglang.org), whose C compiler can build for other systems, and `rcodesign`, which signs programs for macOS. It checks both against checksums. To update one, change its version and its checksums |
+| `cc.sh`, `macos` | Run that compiler. For macOS, it needs a description of each function of Apple's that credrun uses. If the linker cannot find one, add it to the `.tbd` file |
+| `sign-macos.sh` | Signs the macOS programs |
+| `build-msi.sh`, `credrun.wxs` | Make the Windows installer, with Docker |
+
+So that they run on older systems, the macOS programs are built for macOS 13, and the Linux ones for the C library in Ubuntu 22.04.
+
+GitHub installs and removes the packages for Windows, Ubuntu and Debian. Nothing there can run the macOS programs, so before a release, run
+`make check` on a Mac, and then `make snapshot` and `dist/darwin_darwin_arm64_v8.0/credrun check`.
 
 ### Setting up the repository
 
@@ -198,16 +202,21 @@ Do this once, in the repository's settings on GitHub, before the first release:
 
 - **Visibility:** public. The programs download their checksums without signing in, so those of a
   private repository would refuse to run.
-- **A ruleset for the `main` branch:** require a pull request, require the status check
-  `All checks passed`, and block force pushes and deletion.
+- **A ruleset for the `main` branch:** require a pull request with all conversations resolved, a linear history, and the status check
+  `All checks passed` from GitHub Actions. Block force pushes and deletion. Let nobody bypass it, administrators included.
 - **A ruleset for tags that match `v*`:** restrict creation, updates and deletion, and let only
   repository admins bypass it. Whoever can push such a tag can publish a release.
+- **Actions:** allow only those of GitHub, `golangci/golangci-lint-action` and `codecov/codecov-action`, and require a full commit
+  SHA for each. Give workflows read access by default, and do not let them approve pull requests. Require approval to run the
+  workflows of all outside contributors.
 - **Releases:** turn on immutable releases, so that nobody can change a published program.
-- **Homebrew:** the workflow needs a key that can write to `homebrew-tap` and nothing else. Add the public half to that repository as a
-  deploy key with write access, and store the private half here as the Actions secret `HOMEBREW_TAP_KEY`.
+- **Homebrew:** make an environment named `homebrew-tap`, and let only tags that match `v*` use it. The workflow needs a key that can
+  write to the repository `homebrew-tap` and nothing else. Add the public half there as a deploy key with write access, and store the
+  private half in the environment as the secret `HOMEBREW_TAP_KEY`.
 - **Code coverage:** add the repository on [codecov.io](https://codecov.io), and store its token as the Actions secret
-  `CODECOV_TOKEN`. Once the repository is public, `make cover` fails on `main` without it.
-- **Security:** turn on private vulnerability reporting, which `SECURITY.md` links to, secret scanning and push protection.
+  `CODECOV_TOKEN`. Without it, `make cover` fails on `main`.
+- **Security:** turn on private vulnerability reporting, which `SECURITY.md` links to, secret scanning, push protection, code scanning
+  with CodeQL's extended queries, and Dependabot's alerts and security updates.
 
 ## Security problems
 
