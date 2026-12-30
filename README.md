@@ -4,6 +4,8 @@
 
 **Stop leaving passwords and API keys in files on your computer. Keep them in your password manager, and let credrun hand them to your programs when they run.**
 
+Use it as a command in your terminal, with the tools you already have. Or use it as a [Go package](docs/go.md), so that a program you are writing can read its own secrets.
+
 ## Why you might want this
 
 Many of the tools that developers use need a secret: a token for GitHub, a key for a cloud service, a password for a database. The easy way to provide one is to paste it into a file and forget about it:
@@ -31,6 +33,7 @@ credrun gets the GitHub token from your password manager, starts `gh` with it, a
 - **Each program gets only what it needs.** Your GitHub token goes to `gh`, and not to everything else you run.
 - **Change a secret once.** Update it in your password manager, and the next run uses the new value.
 - **Your tools stay the same.** If a program can read an environment variable or a file, it works with credrun. So do Docker containers.
+- **Use it in your own code.** credrun is also a Go package. Your program can read its secrets directly, with the same settings, and without the `credrun` command.
 - **Use the password manager you have.** AWS Secrets Manager, Azure Key Vault, Google Cloud Secret Manager, Keeper, 1Password, HashiCorp Vault and OpenBao all work, and you can use several together.
 
 credrun is free, open source, and runs on macOS, Linux and Windows. It is made for people working at their own computer, not for servers.
