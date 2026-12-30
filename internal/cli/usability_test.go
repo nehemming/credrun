@@ -86,6 +86,13 @@ func TestTimeoutNotReached(t *testing.T) {
 	}
 }
 
+// TestTimeoutOfCheck makes sure that the option of the command wins, even if it allows more time.
+func TestTimeoutOfCheck(t *testing.T) {
+	f := setup(t)
+	f.app.Change(func(s *sdktest.State) { s.Hang = true })
+	f.want(124, []string{"--timeout=100ms", "check", "--timeout=400ms"}, "stopped after 400ms")
+}
+
 // TestTimeoutQuestion has nobody to answer a question.
 func TestTimeoutQuestion(t *testing.T) {
 	f := setup(t)
@@ -239,6 +246,17 @@ func TestScan(t *testing.T) {
 	}
 }
 
+// TestScanLongNames makes sure that the names it makes up are not too long for a configuration.
+func TestScanLongNames(t *testing.T) {
+	f := setup(t)
+	long := strings.Repeat("a", 120)
+	f.write(long+".sh", "TOKEN=hunter2\n")
+	f.write(long+"b.sh", "TOKEN=hunter2\n")
+
+	f.write("new.yaml", "providers: {vault: {address: 'https://example.com'}}\n"+f.want(0, []string{"scan", "--provider", "vault", "."}))
+	f.want(0, []string{"--config", "new.yaml", "ls"}, "aaa-2 ")
+}
+
 func TestScanErrors(t *testing.T) {
 	f := setup(t)
 	f.write("empty.sh", "echo hello\n")
@@ -247,6 +265,7 @@ func TestScanErrors(t *testing.T) {
 
 	f.want(0, []string{"scan", "empty.sh"}, "found nothing")
 	f.want(1, []string{"scan", "nope"}, "no such file")
+	f.want(1, []string{"scan", "good.sh", "nope"}, "good.sh:1", "no such file")
 	f.want(1, []string{"scan", "--provider=nope", "."}, `type "nope"`)
 
 	// What can be read is still in the report.

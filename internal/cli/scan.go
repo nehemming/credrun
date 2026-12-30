@@ -134,7 +134,15 @@ func itemName(path string) string {
 		base = strings.TrimSuffix(base, ext)
 	}
 
-	return cmp.Or(plainName(base), "secrets")
+	// Programs and secrets have a longest name, and the name of a variable or a number can follow this.
+	const longest = 50
+
+	name := plainName(base)
+	if len(name) > longest {
+		name = strings.TrimRight(name[:longest], "-")
+	}
+
+	return cmp.Or(name, "secrets")
 }
 
 // unique gives a name that it has given before a number.

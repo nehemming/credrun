@@ -166,7 +166,9 @@ func Files(ctx context.Context, paths []string, skipped func(path string, err er
 	for _, path := range paths {
 		info, err := os.Stat(path)
 		if err != nil {
-			return nil, fmt.Errorf("scan: %w", err)
+			skip(path, err)
+
+			continue
 		}
 
 		if !info.IsDir() {

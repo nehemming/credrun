@@ -59,7 +59,7 @@ func commands() []command {
 		},
 		{
 			name: "check", args: "[NAME...]", about: "check that secrets can be read, without showing them",
-			run: cancellable((*App).check), suggest: (*completer).configured, many: true,
+			run: (*App).check, suggest: (*completer).configured, many: true,
 		},
 		{
 			name: "where", args: "TEXT", about: "list the programs that use a secret or an item",

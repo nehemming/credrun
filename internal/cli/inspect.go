@@ -302,12 +302,13 @@ func (a *App) check(ctx context.Context, opts options, args []string) (int, erro
 		return 0, err
 	}
 
+	// The time can be one of its own options, so this cannot start any sooner.
 	ctx, stop := opts.limit(ctx)
 	defer stop()
 
 	results, err := client.Check(ctx, args...)
 	if err != nil {
-		return 0, fmt.Errorf("check: %w", err)
+		return 0, canceled(ctx, fmt.Errorf("check: %w", err))
 	}
 
 	passed := true

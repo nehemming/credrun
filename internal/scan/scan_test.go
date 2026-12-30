@@ -135,8 +135,10 @@ func TestFiles(t *testing.T) {
 		t.Errorf("got %q, %v", got, err)
 	}
 
-	if _, err = files(t.Context(), filepath.Join(dir, "none")); !errors.Is(err, os.ErrNotExist) {
-		t.Errorf("got %v", err)
+	// One that is missing does not hide what is in the others.
+	got, err = files(t.Context(), filepath.Join(dir, "b.sh"), filepath.Join(dir, "none"), filepath.Join(dir, "c.fish"))
+	if !slices.Equal(got, []string{"b.sh", "c.fish"}) || !errors.Is(err, scan.ErrIncomplete) || len(skipped) != 1 {
+		t.Errorf("got %q, %v, skipped %q", got, err, skipped)
 	}
 
 	stopped, stop := context.WithCancel(t.Context())
