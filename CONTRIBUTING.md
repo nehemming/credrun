@@ -124,7 +124,7 @@ The documents are plain Markdown with relative links, so that a tool such as MkD
 
 The release workflow does the rest, and stops at the first problem:
 
-1. It runs every check.
+1. It runs every check. It also makes sure that CodeQL has scanned this exact commit without a problem, and that nothing CodeQL found is still open.
 2. It makes sure that the tag is a version, and that its commit is on `main`.
 3. On Linux, it builds every program and installer with [GoReleaser](https://goreleaser.com), calculates the SHA-256 checksum of each, and uploads them as a draft with `SHA256SUMS`.
 4. It records a signed statement that this workflow made those programs from that commit.
