@@ -1,0 +1,63 @@
+# Completion of credrun for bash 3.2 and later. To load it: eval "$(credrun completion bash)"
+_credrun() {
+  local rest=$COMP_LINE raw cut answer kind text i COMP_OFFSET
+  local -a words=() starts=()
+  COMPREPLY=()
+
+  # Bash can split a word at = and : so this puts the parts together again.
+  for ((i = 0; i <= COMP_CWORD; i++)); do
+    raw=${COMP_WORDS[i]}
+    if ((i == 0)) || [[ -z $rest || $rest == [[:space:]]* ]]; then
+      words+=("$raw")
+      starts+=("$i")
+    else
+      words[${#words[@]} - 1]+=$raw
+    fi
+    rest=${rest#"${rest%%[![:space:]]*}"}
+    rest=${rest#"$raw"}
+  done
+
+  local last=$((${#words[@]} - 1))
+  local current=${words[last]}
+  answer=$(command credrun __complete "${words[@]:1:last-1}" ":$current" 2>/dev/null) || return 0
+  kind=${answer%%$'\n'*}
+
+  # Bash replaces only what follows the last = or :
+  cut=
+  [[ $COMP_WORDBREAKS == *=* && $current == *[=:]* ]] && cut=${current%"${current##*[=:]}"}
+
+  case $kind in
+    words | parts)
+      [[ $kind == parts ]] && compopt -o nospace 2>/dev/null
+      while IFS=$'\t' read -r text _; do
+        [[ -n $text ]] && COMPREPLY+=("${text#"$cut"}")
+      done <<<"${answer#"$kind"}"
+      ;;
+    files | directories)
+      compopt -o filenames 2>/dev/null
+      text=-f
+      [[ $kind == directories ]] && text=-d
+      while IFS= read -r raw; do
+        [[ -n $raw ]] && COMPREPLY+=("$raw")
+      done < <(compgen "$text" -- "${current#"$cut"}")
+      ;;
+    command\ *)
+      # This needs the package bash-completion. Without it, complete files.
+      COMP_OFFSET=${starts[${kind#* }]:-$COMP_CWORD}
+      if declare -F _comp_command_offset >/dev/null; then
+        _comp_command_offset "$COMP_OFFSET"
+      elif declare -F _command_offset >/dev/null; then
+        _command_offset "$COMP_OFFSET"
+      else
+        compopt -o filenames 2>/dev/null
+        text=-f
+        ((COMP_OFFSET == COMP_CWORD)) && text=-c
+        while IFS= read -r raw; do
+          [[ -n $raw ]] && COMPREPLY+=("$raw")
+        done < <(compgen "$text" -- "${current#"$cut"}")
+      fi
+      ;;
+  esac
+}
+
+complete -F _credrun credrun

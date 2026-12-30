@@ -1,0 +1,81 @@
+# Builds the programs of a release. See "Releasing" in CONTRIBUTING.md.
+# yaml-language-server: $schema=https://goreleaser.com/static/schema.json
+version: 2
+
+project_name: credrun
+
+builds:
+  - id: darwin
+    main: ./cmd/credrun
+    goos: [darwin]
+    goarch: [amd64, arm64]
+    env: [CGO_ENABLED=1]
+    flags: &flags [-trimpath]
+    ldflags: &ldflags
+      - -s -w
+      - -X main.version=v{{ .Version }}
+      - -X main.commit={{ .FullCommit }}
+      # Only a real release is official. It checks itself against its published checksum.
+      - -X main.official={{ if .IsSnapshot }}no{{ else }}yes{{ end }}
+    hooks:
+      # The hardened runtime makes macOS ignore variables such as DYLD_LIBRARY_PATH, which could
+      # load other code into credrun. This signature has no identity, so it needs no Apple account.
+      post: >-
+        codesign --force --sign - --identifier credrun --options runtime
+        --entitlements cmd/credrun/credrun.entitlements "{{ .Path }}"
+
+  # The 1Password SDK needs a C compiler for Linux, so these are built only on Linux.
+  - id: linux
+    skip: '{{ ne .Runtime.Goos "linux" }}'
+    main: ./cmd/credrun
+    goos: [linux]
+    goarch: [amd64, arm64]
+    env: [CGO_ENABLED=1]
+    flags: *flags
+    ldflags: *ldflags
+
+  - id: windows
+    main: ./cmd/credrun
+    goos: [windows]
+    goarch: [amd64, arm64]
+    env: [CGO_ENABLED=0]
+    flags: *flags
+    ldflags: *ldflags
+    hooks:
+      # Only GoReleaser Pro can make an installer. Windows has no sh, and does not need one here.
+      post: >-
+        {{ if eq .Runtime.Goos "windows" }}go version{{ else }}sh installer/build-msi.sh
+        "{{ .Path }}" {{ .Arch }} {{ .Major }}.{{ .Minor }}.{{ .Patch }} {{ .IsSnapshot }}{{ end }}
+
+# The programs are published as they are, so that a checksum is of the program itself.
+archives:
+  - formats: [binary]
+    name_template: credrun-{{ .Os }}-{{ .Arch }}
+
+# The workflow has built those for Linux already, with "make release-linux".
+checksum:
+  name_template: SHA256SUMS
+  extra_files: &extra
+    - glob: ./bin/linux/credrun-linux-*
+    - glob: ./dist/*.msi
+
+homebrew_casks:
+  - description: Runs programs and containers with secrets from a password manager
+    homepage: https://github.com/nehemming/credrun
+    repository: {owner: nehemming, name: homebrew-tap}
+    # The release is still a draft here, so nobody could install it. The workflow copies the cask to
+    # the tap once the release is published.
+    skip_upload: true
+
+release:
+  github: {owner: nehemming, name: credrun}
+  # The workflow publishes it, once the programs are attested.
+  draft: true
+  extra_files: *extra
+  prerelease: auto
+
+changelog:
+  use: github-native
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-snapshot-{{ .ShortCommit }}{{ if .IsGitDirty }}-dirty{{ end }}"

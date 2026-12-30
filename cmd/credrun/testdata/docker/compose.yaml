@@ -1,0 +1,14 @@
+services:
+  app:
+    build:
+      context: .
+      secrets: [token]
+    environment:
+      APP_MODE: compose
+    secrets: [password]
+
+secrets:
+  password:
+    environment: APP_PASSWORD
+  token:
+    environment: APP_TOKEN

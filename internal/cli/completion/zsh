@@ -1,0 +1,48 @@
+#compdef credrun
+# Completion of credrun for zsh. To load it: eval "$(credrun completion zsh)"
+_credrun() {
+  local kind line word
+  local -a answer found
+
+  answer=("${(@f)$(command credrun __complete "${(@)words[2,CURRENT-1]}" ":$PREFIX" 2>/dev/null)}")
+  kind=$answer[1]
+
+  case $kind in
+    words | parts)
+      for line in "${(@)answer[2,-1]}"; do
+        # The first colon ends the word, and the rest describes it.
+        word=${${line%%$'\t'*}//:/\\:}
+        [[ -n ${line#*$'\t'} ]] && word+=:${line#*$'\t'}
+        found+=("$word")
+      done
+      if [[ $kind == parts ]]; then
+        _describe -t credrun credrun found -S ''
+      else
+        _describe -t credrun credrun found
+      fi
+      ;;
+    files)
+      compset -P '-*='
+      _files
+      ;;
+    directories)
+      compset -P '-*='
+      _files -/
+      ;;
+    command\ *)
+      shift "${kind#* }" words
+      ((CURRENT -= ${kind#* }))
+      _normal
+      ;;
+  esac
+}
+
+# A package puts this file where zsh runs it as the function itself, the first time that it is needed.
+if [[ ${funcstack[1]} == _credrun ]]; then
+  _credrun "$@"
+else
+  if ! whence compdef >/dev/null; then
+    autoload -Uz compinit && compinit -i
+  fi
+  compdef _credrun credrun
+fi

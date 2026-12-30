@@ -1,0 +1,40 @@
+# Completion of credrun for PowerShell. To load it: credrun completion powershell | Out-String | Invoke-Expression
+Register-ArgumentCompleter -Native -CommandName credrun, credrun.exe -ScriptBlock {
+    param($current, $line, $cursor)
+
+    $before = @($line.CommandElements | Where-Object { $_.Extent.EndOffset -lt $cursor })
+    $words = @($before | Select-Object -Skip 1 | ForEach-Object { $_.Extent.Text })
+    $program = Get-Command credrun -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $program) { return }
+
+    $answer = @(& $program __complete @words ":$current" 2>$null)
+    if ($answer.Count -eq 0) { return }
+
+    $kind = $answer[0] -split ' '
+    switch ($kind[0]) {
+        { $_ -in 'words', 'parts' } {
+            $answer | Select-Object -Skip 1 | ForEach-Object {
+                $text, $about = $_ -split "`t", 2
+                if (-not $about) { $about = $text }
+                [System.Management.Automation.CompletionResult]::new($text, $text, 'ParameterValue', $about)
+            }
+        }
+        { $_ -in 'files', 'directories' } {
+            $prefix = if ($current -match '^-[^=]*=') { $Matches[0] } else { '' }
+            [System.Management.Automation.CompletionCompleters]::CompleteFilename($current.Substring($prefix.Length)) |
+                Where-Object { $kind[0] -eq 'files' -or $_.ResultType -eq 'ProviderContainer' } |
+                ForEach-Object {
+                    [System.Management.Automation.CompletionResult]::new($prefix + $_.CompletionText, $_.ListItemText, $_.ResultType, $_.ToolTip)
+                }
+        }
+        'command' {
+            $elements = @($line.CommandElements)
+            $first = [int]$kind[1]
+            if ($first -ge $elements.Count) { return }
+
+            $start = $elements[$first].Extent.StartOffset
+            $text = $line.Extent.Text.Substring($start - $line.Extent.StartOffset).PadRight($cursor - $start)
+            [System.Management.Automation.CommandCompletion]::CompleteInput($text, $cursor - $start, $null).CompletionMatches
+        }
+    }
+}

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The Windows installer. build-msi.sh makes it with wixl, which understands this subset of WiX 3. -->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <!-- UpgradeCode is how Windows knows that a later version replaces this one. Never change it. -->
+  <Product Id="*" Name="credrun" Manufacturer="Neil Hemming" Language="1033" Version="$(var.Version)" UpgradeCode="83A6259F-1EE2-448F-BA8A-7CCBD57178CD">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" Description="credrun $(var.Version)" />
+    <MajorUpgrade DowngradeErrorMessage="A later version of credrun is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/nehemming/credrun" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <!-- Only an administrator can write to Program Files, so other programs cannot replace credrun. -->
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLDIR" Name="credrun">
+          <Component Id="Program" Guid="816E6CF4-1197-4554-B01A-0A9D22FF56BF" Win64="yes">
+            <File Id="credrun.exe" Name="credrun.exe" Source="$(var.Program)" KeyPath="yes" />
+            <Environment Id="Path" Name="PATH" Value="[INSTALLDIR]" Action="set" Part="last" Permanent="no" System="yes" />
+          </Component>
+        </Directory>
+      </Directory>
+    </Directory>
+
+    <Feature Id="Main" Title="credrun" Level="1">
+      <ComponentRef Id="Program" />
+    </Feature>
+  </Product>
+</Wix>

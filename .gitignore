@@ -1,0 +1,13 @@
+.DS_Store
+.idea/
+.vscode/
+*.out
+*.prof
+*.test
+# Built program
+/credrun
+/bin/
+/dist/
+# Secrets
+.env
+.env.*

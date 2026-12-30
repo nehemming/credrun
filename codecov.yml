@@ -1,0 +1,10 @@
+# What the coverage figure is of: credrun itself, as with "make cover".
+#
+# Left out, because a test of them would say nothing about credrun:
+#
+#   - The stand-ins for password managers, which only tests use.
+#   - integration, a module with tests only.
+ignore:
+  - "internal/provider/providertest"
+  - "internal/provider/onepassword/sdktest"
+  - "integration"

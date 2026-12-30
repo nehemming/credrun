@@ -1,0 +1,23 @@
+# Completion of credrun for fish. To load it: credrun completion fish | source
+function __credrun_complete
+    set -l words (commandline -opc)
+    set -l current (commandline -ct)
+    set -l answer (command credrun __complete $words[2..] ":$current" 2>/dev/null)
+    set -l kind (string split ' ' -- $answer[1])
+    set -l prefix (string match -r -- '^-[^=]*=' $current)
+    test -n "$prefix"; or set prefix ''
+
+    switch "$kind[1]"
+        case words parts
+            printf '%s\n' $answer[2..]
+        case files
+            printf '%s\n' $prefix(__fish_complete_path (string replace -- "$prefix" '' $current))
+        case directories
+            printf '%s\n' $prefix(__fish_complete_directories (string replace -- "$prefix" '' $current))
+        case command
+            set -l rest (string escape -- $words[(math $kind[2] + 1)..])
+            complete -C (string join ' ' -- $rest $current)
+    end
+end
+
+complete -c credrun -f -a '(__credrun_complete)'

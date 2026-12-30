@@ -1,0 +1,27 @@
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directories: ["/", "/integration"]
+    schedule:
+      interval: weekly
+    # Include the modules that the SDKs bring in. Without this, only the direct dependencies
+    # are kept up to date.
+    allow:
+      - dependency-type: all
+    # Wait before taking a new version, so that a harmful release has time to be found.
+    # This does not delay security updates.
+    cooldown:
+      default-days: 7
+    groups:
+      modules:
+        patterns: ["*"]
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
