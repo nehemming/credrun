@@ -56,7 +56,7 @@ To try any driver with a real account, set it up as [its page](docs/password-man
 
 ## Other systems
 
-Code for one system is in files that end in `_darwin.go`, `_linux.go`, `_windows.go` or `_unix.go`. `make build-platforms` compiles all of it, and `make lint` checks all of it. CI runs the tests on macOS, Linux and Windows.
+Code for one system is in files that end in `_darwin.go`, `_linux.go`, `_windows.go` or `_unix.go`. `make build-platforms` compiles all of it, and `make lint` checks all of it. CI runs the tests on Linux and Windows, so run `make check` on a Mac for the code that only macOS uses.
 
 ## Rules
 
@@ -142,6 +142,8 @@ No workflow uses a Mac, because GitHub has too few. A release is cross-compiled 
 | `tools.sh` | Downloads [Zig](https://ziglang.org), whose C compiler can build for other systems, and `rcodesign`, which signs programs for macOS. It checks both against checksums. To update one, change its version and its checksums |
 | `cc.sh`, `macos` | Run that compiler. For macOS, it needs a description of each function of Apple's that credrun uses. If the linker cannot find one, add it to the `.tbd` file |
 | `sign-macos.sh` | Signs the macOS programs |
+| `trim-sdk.sh` | Copies the 1Password SDK, without the part for service accounts, which credrun does not use. That makes each program about 18 MB smaller. A new version of the SDK is handled in the same way, with nothing to do by hand. The build stops only if the SDK starts to use that part in more places |
+| `check.sh` | Makes sure that a program has no debug information, nor that part of the SDK, and is not larger than 14 MB |
 | `build-msi.sh`, `credrun.wxs` | Make the Windows installer, with Docker |
 
 So that they run on older systems, the macOS programs are built for macOS 13, and the Linux ones for the C library in Ubuntu 22.04.

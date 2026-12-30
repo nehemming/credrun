@@ -68,6 +68,8 @@ This puts `credrun` in `$(go env GOPATH)/bin`, which must be in your `PATH`. On 
 go run github.com/goreleaser/goreleaser/v2@v2.20.7 build --snapshot --clean --single-target --id windows --output credrun.exe
 ```
 
+That copy works in the same way, but is about 30 MB instead of 12 MB. Only `make` leaves out a large part of the 1Password SDK that credrun does not use.
+
 ## Check a download
 
 You don't have to do this, but it proves that a download came from this project and that nobody has changed it.

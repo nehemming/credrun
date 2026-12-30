@@ -13,10 +13,15 @@ FUZZTIME         ?= 15s
 CONFIG           ?= .goreleaser.yaml
 DIST             ?= dist
 OUTPUT           ?= bin/credrun
+# Where our own code is. There is other code in bin.
+SOURCES          := *.go cmd integration internal
 # What builds for other systems. The name changes with the script, so that new versions are downloaded.
 export TOOLS     := $(CURDIR)/bin/tools-$(shell cksum < installer/tools.sh | cut -d ' ' -f 1)
 CROSS            := $(CURDIR)/installer/cc.sh
-# Every module that is built into credrun. Most of them come with the 1Password SDK.
+# The 1Password SDK without the large part that credrun does not use. GoReleaser builds with MODFILE.
+SDK              := $(CURDIR)/bin/sdk-$(shell cat installer/trim-sdk.sh go.mod go.sum | cksum | cut -d ' ' -f 1)
+export MODFILE   := $(SDK)/credrun.mod
+# Every module that credrun needs. Most come with the 1Password SDK, and trim-sdk.sh leaves those out.
 DEPENDENCIES     := \
 	github.com/1password/onepassword-sdk-go \
 	github.com/aws/aws-sdk-go-v2 \
@@ -55,7 +60,7 @@ deps-check: ## Fail if go.mod is not tidy or credrun has gained a dependency
 
 # GoReleaser makes every copy of credrun, so that only .goreleaser.yaml says how.
 .PHONY: build
-build: ## Build bin/credrun for this computer
+build: $(SDK) ## Build bin/credrun for this computer
 	$(GORELEASER) build --snapshot --clean --single-target --id "$$($(GO) env GOOS)" \
 		--config '$(CONFIG)' --output '$(DIST)/credrun'
 	mkdir -p "$$(dirname '$(OUTPUT)')"
@@ -64,8 +69,11 @@ build: ## Build bin/credrun for this computer
 $(TOOLS):
 	sh installer/tools.sh '$@'
 
+$(SDK):
+	sh installer/trim-sdk.sh '$@'
+
 .PHONY: snapshot
-snapshot: $(TOOLS) ## Build all of a release in dist, without publishing
+snapshot: $(TOOLS) $(SDK) ## Build all of a release in dist, without publishing
 	CROSS_CC='$(CROSS)' $(GORELEASER) release --snapshot --clean
 
 .PHONY: test-deb
@@ -76,7 +84,7 @@ test-deb: ## Install and remove the package from "make snapshot" in the oldest s
 			apt-get remove -y -qq credrun >/dev/null; test ! -e /usr/bin/credrun'; done
 
 .PHONY: release
-release: $(TOOLS) ## Build a tagged version, and upload it as a draft. Only the release workflow runs this
+release: $(TOOLS) $(SDK) ## Build a tagged version, and upload it as a draft. Only the release workflow runs this
 	CROSS_CC='$(CROSS)' $(GORELEASER) release --clean
 
 .PHONY: release-check
@@ -90,11 +98,11 @@ install: build ## Install credrun in GOPATH/bin
 
 .PHONY: fmt
 fmt: ## Format the code
-	gofmt -w .
+	gofmt -w $(SOURCES)
 
 .PHONY: fmt-check
 fmt-check: ## Fail if any file is not formatted
-	@files="$$(gofmt -l .)"; if [ -n "$$files" ]; then \
+	@files="$$(gofmt -l $(SOURCES))"; if [ -n "$$files" ]; then \
 		echo "not formatted, run 'make fmt':"; echo "$$files"; exit 1; fi
 
 .PHONY: build-platforms
@@ -134,8 +142,10 @@ test-race: ## Run the tests with the race detector
 	$(GO) test -race ./...
 
 .PHONY: cover
-cover: ## Run the tests and fail if coverage of all but the stand-ins drops below MIN_COVERAGE
+cover: $(SDK) ## Run the tests and fail if coverage of all but the stand-ins drops below MIN_COVERAGE
 	$(GO) test -coverpkg=$$($(GO) list ./... | grep -v -e /sdktest -e /providertest | paste -sd, -) -coverprofile=coverage.out ./...
+	# The programs are built with the smaller SDK, so test with that one too.
+	$(GO) test -modfile='$(MODFILE)' ./internal/provider/onepassword/... ./cmd/credrun
 	@$(GO) tool cover -func=coverage.out | awk '/^total:/ {sub("%", "", $$3); print "coverage: " $$3 "%"; \
 		if ($$3 + 0 < $(MIN_COVERAGE)) {print "below the minimum of $(MIN_COVERAGE)%"; exit 1}}'
 
