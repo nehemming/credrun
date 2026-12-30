@@ -68,9 +68,23 @@ jobs:
           APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
           APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
           APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+      # The list of checksums is signed too, and it cannot list itself.
+      - name: List what to sign
+        run: (cat dist/SHA256SUMS; cd dist && sha256sum SHA256SUMS) >"$RUNNER_TEMP/subjects"
+      # This signs with Sigstore. There is no key to keep: GitHub vouches for this workflow instead.
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        id: attest
         with:
-          subject-checksums: dist/SHA256SUMS
+          subject-checksums: ${{ runner.temp }}/subjects
+      - name: Add the signature to the draft, and check every file in it
+        run: |
+          cp "$BUNDLE" "$RUNNER_TEMP/credrun.sigstore.json"
+          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/credrun.sigstore.json"
+          gh release download "$GITHUB_REF_NAME" --dir "$RUNNER_TEMP/release"
+          .github/verify-release.sh "$RUNNER_TEMP/release" "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" "$GITHUB_SHA"
+        env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+          GH_TOKEN: ${{ github.token }}
       - name: Publish
         run: gh release edit "$GITHUB_REF_NAME" --draft=false
         env:
