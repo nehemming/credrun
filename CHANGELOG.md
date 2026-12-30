@@ -2,6 +2,10 @@
 
 Each change is recorded under the version it is released in, when the change is made.
 
+## Unreleased
+
+- The macOS programs are signed with a certificate from Apple, and checked by Apple, so that macOS no longer blocks them.
+
 ## v0.1.0
 
 - First version: run programs with secrets from AWS Secrets Manager, Azure Key Vault, Google Cloud Secret Manager, Keeper, 1Password, and Vault or OpenBao.

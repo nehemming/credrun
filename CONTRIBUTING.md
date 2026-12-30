@@ -126,7 +126,7 @@ The release workflow does the rest, and stops at the first problem:
 
 1. It runs every check. It also makes sure that CodeQL has scanned this exact commit without a problem, and that nothing CodeQL found is still open.
 2. It makes sure that the tag is a version, and that its commit is on `main`.
-3. On Linux, it builds every program and installer with [GoReleaser](https://goreleaser.com), calculates the SHA-256 checksum of each, and uploads them as a draft with `SHA256SUMS`.
+3. On Linux, it builds every program and installer with [GoReleaser](https://goreleaser.com), signs the macOS programs and has Apple check them, calculates the SHA-256 checksum of each file, and uploads them as a draft with `SHA256SUMS`.
 4. It records a signed statement that this workflow made those programs from that commit.
 5. It publishes the draft.
 6. It copies the new cask to [homebrew-tap](https://github.com/nehemming/homebrew-tap), unless this is a pre-release.
@@ -141,7 +141,7 @@ No workflow uses a Mac, because GitHub has too few. A release is cross-compiled 
 | --- | --- |
 | `tools.sh` | Downloads [Zig](https://ziglang.org), whose C compiler can build for other systems, and `rcodesign`, which signs programs for macOS. It checks both against checksums. To update one, change its version and its checksums |
 | `cc.sh`, `macos` | Run that compiler. For macOS, it needs a description of each function of Apple's that credrun uses. If the linker cannot find one, add it to the `.tbd` file |
-| `sign-macos.sh` | Signs the macOS programs |
+| `sign-macos.sh` | Signs the macOS programs. For a release, it uses our certificate from Apple, and waits until Apple has checked each program for malware, which Apple calls notarizing. If Apple refuses one, the release stops, and the log says why |
 | `trim-sdk.sh` | Copies the 1Password SDK, without the part for service accounts, which credrun does not use. That makes each program about 18 MB smaller. A new version of the SDK is handled in the same way, with nothing to do by hand. The build stops only if the SDK starts to use that part in more places |
 | `check.sh` | Makes sure that a program has no debug information, nor that part of the SDK, and is not larger than 14 MB |
 | `build-msi.sh`, `credrun.wxs` | Make the Windows installer, with Docker |
@@ -160,6 +160,11 @@ Do this once, in the repository's settings on GitHub, before the first release:
 - **Actions:** allow only those of GitHub, `golangci/golangci-lint-action` and `codecov/codecov-action`, and require a full commit SHA for each. Give workflows read access by default, and do not let them approve pull requests. Require approval to run the workflows of all outside contributors.
 - **Releases:** turn on immutable releases, so that nobody can change a published program.
 - **Homebrew:** make an environment named `homebrew-tap`, and let only tags that match `v*` use it. The workflow needs a key that can write to the repository `homebrew-tap` and nothing else. Add the public half there as a deploy key with write access, and store the private half in the environment as the secret `HOMEBREW_TAP_KEY`.
+- **Apple:** store these secrets in the environment `homebrew-tap` as well, and not in the repository, where a workflow on any branch could read them:
+  - `APPLE_CERTIFICATE_P12`: a certificate of the type **Developer ID Application**, exported with its private key as a `.p12` file, and encoded with `base64`. Apple refuses programs signed with any other type.
+  - `APPLE_CERTIFICATE_PASSWORD`: the password of that file.
+  - `APPLE_API_KEY`: the text of the `.p8` file of a team key from App Store Connect, with the role Developer. An individual key does not work.
+  - `APPLE_API_KEY_ID` and `APPLE_API_ISSUER_ID`: the IDs that App Store Connect shows for that key.
 - **Code coverage:** add the repository on [codecov.io](https://codecov.io), and store its token as the Actions secret `CODECOV_TOKEN`. Without it, `make cover` fails on `main`.
 - **Security:** turn on private vulnerability reporting, which `SECURITY.md` links to, secret scanning, push protection, code scanning with CodeQL's extended queries, and Dependabot's alerts and security updates.
 

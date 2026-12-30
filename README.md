@@ -83,7 +83,7 @@ sudo apt install ./credrun-linux-amd64.deb
 
 **On Windows**, download `credrun-windows-amd64.msi` from the [releases page](https://github.com/nehemming/credrun/releases), and open it.
 
-macOS or Windows may warn you the first time, because credrun does not have a paid certificate from Apple or Microsoft. The [installation guide](docs/install.md) shows what to do about that. It also has other ways to install, how to check that a download is genuine, and how to update or remove credrun.
+Windows may warn you the first time, because credrun does not have a paid certificate from Microsoft. macOS may block version 0.1.0, but not later ones. The [installation guide](docs/install.md) shows what to do about that. It also has other ways to install, how to check that a download is genuine, and how to update or remove credrun.
 
 ## Your first secret
 

@@ -27,7 +27,7 @@ builds:
       - -X main.official={{ if .IsSnapshot }}no{{ else }}yes{{ end }}
     hooks:
       post:
-        - sh installer/sign-macos.sh "{{ .Path }}"
+        - sh installer/sign-macos.sh "{{ .Path }}" {{ .IsSnapshot }}
         - &check '{{ if isEnvSet "MODFILE" }}sh installer/check.sh "{{ .Path }}" {{ .Os }}{{ else }}go version{{ end }}'
 
   - id: linux
