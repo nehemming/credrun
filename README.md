@@ -3,7 +3,7 @@
 [![Build](https://github.com/nehemming/credrun/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nehemming/credrun/actions/workflows/ci.yml)
 [![Go Reference](https://pkg.go.dev/badge/github.com/nehemming/credrun.svg)](https://pkg.go.dev/github.com/nehemming/credrun)
 [![codecov](https://codecov.io/gh/nehemming/credrun/branch/main/graph/badge.svg)](https://codecov.io/gh/nehemming/credrun)
-[![License](https://img.shields.io/github/license/nehemming/credrun)](https://github.com/nehemming/credrun/blob/main/LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-blue)](https://github.com/nehemming/credrun/blob/main/LICENSE)
 
 **Stop leaving passwords and API keys in files on your computer. Keep them in your password manager, and let credrun hand
 them to your programs when they run.**
