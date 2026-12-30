@@ -35,8 +35,9 @@ jobs:
 
   release:
     needs: [check, security]
-    # GitHub gives the Apple secrets to this environment only, and only for a version tag.
-    environment: release
+    # This has the Apple secrets too. GitHub gives them to this environment only, and only for a
+    # version tag.
+    environment: homebrew-tap
     runs-on: ubuntu-latest
     timeout-minutes: 60 # Apple usually checks a program in minutes, but can take longer
     permissions:

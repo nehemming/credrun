@@ -159,12 +159,12 @@ Do this once, in the repository's settings on GitHub, before the first release:
 - **A ruleset for tags that match `v*`:** restrict creation, updates and deletion, and let only repository admins bypass it. Whoever can push such a tag can publish a release.
 - **Actions:** allow only those of GitHub, `golangci/golangci-lint-action` and `codecov/codecov-action`, and require a full commit SHA for each. Give workflows read access by default, and do not let them approve pull requests. Require approval to run the workflows of all outside contributors.
 - **Releases:** turn on immutable releases, so that nobody can change a published program.
-- **Apple:** make an environment named `release`, and let only tags that match `v*` use it. Store these secrets in the environment, and not in the repository, where a workflow on any branch could read them:
+- **Homebrew:** make an environment named `homebrew-tap`, and let only tags that match `v*` use it. The workflow needs a key that can write to the repository `homebrew-tap` and nothing else. Add the public half there as a deploy key with write access, and store the private half in the environment as the secret `HOMEBREW_TAP_KEY`.
+- **Apple:** store these secrets in the environment `homebrew-tap` as well, and not in the repository, where a workflow on any branch could read them:
   - `APPLE_CERTIFICATE_P12`: a certificate of the type **Developer ID Application**, exported with its private key as a `.p12` file, and encoded with `base64`. Apple refuses programs signed with any other type.
   - `APPLE_CERTIFICATE_PASSWORD`: the password of that file.
   - `APPLE_API_KEY`: the text of the `.p8` file of a team key from App Store Connect, with the role Developer. An individual key does not work.
   - `APPLE_API_KEY_ID` and `APPLE_API_ISSUER_ID`: the IDs that App Store Connect shows for that key.
-- **Homebrew:** make an environment named `homebrew-tap`, and let only tags that match `v*` use it. The workflow needs a key that can write to the repository `homebrew-tap` and nothing else. Add the public half there as a deploy key with write access, and store the private half in the environment as the secret `HOMEBREW_TAP_KEY`.
 - **Code coverage:** add the repository on [codecov.io](https://codecov.io), and store its token as the Actions secret `CODECOV_TOKEN`. Without it, `make cover` fails on `main`.
 - **Security:** turn on private vulnerability reporting, which `SECURITY.md` links to, secret scanning, push protection, code scanning with CodeQL's extended queries, and Dependabot's alerts and security updates.
 
