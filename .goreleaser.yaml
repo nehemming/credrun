@@ -9,7 +9,11 @@ builds:
     main: ./cmd/credrun
     goos: [darwin]
     goarch: [amd64, arm64]
-    env: [CGO_ENABLED=1]
+    # The Makefile sets CROSS_CC for a release, so that it is the same on any computer. Without it,
+    # this uses the computer's own C compiler.
+    env:
+      - CGO_ENABLED=1
+      - 'CC={{ if isEnvSet "CROSS_CC" }}{{ .Env.CROSS_CC }} {{ if eq .Arch "amd64" }}x86_64{{ else }}aarch64{{ end }}-macos.13.0{{ end }}'
     flags: &flags [-trimpath]
     ldflags: &ldflags
       - -s -w
@@ -18,19 +22,16 @@ builds:
       # Only a real release is official. It checks itself against its published checksum.
       - -X main.official={{ if .IsSnapshot }}no{{ else }}yes{{ end }}
     hooks:
-      # The hardened runtime makes macOS ignore variables such as DYLD_LIBRARY_PATH, which could
-      # load other code into credrun. This signature has no identity, so it needs no Apple account.
-      post: >-
-        codesign --force --sign - --identifier credrun --options runtime
-        --entitlements cmd/credrun/credrun.entitlements "{{ .Path }}"
+      post: sh installer/sign-macos.sh "{{ .Path }}"
 
-  # The 1Password SDK needs a C compiler for Linux, so these are built only on Linux.
   - id: linux
-    skip: '{{ ne .Runtime.Goos "linux" }}'
     main: ./cmd/credrun
     goos: [linux]
     goarch: [amd64, arm64]
-    env: [CGO_ENABLED=1]
+    # The number is the version of the C library in Ubuntu 22.04. Debian 12 has a later one.
+    env:
+      - CGO_ENABLED=1
+      - 'CC={{ if isEnvSet "CROSS_CC" }}{{ .Env.CROSS_CC }} {{ if eq .Arch "amd64" }}x86_64{{ else }}aarch64{{ end }}-linux-gnu.2.34{{ end }}'
     flags: *flags
     ldflags: *ldflags
 
@@ -49,18 +50,43 @@ builds:
 
 # The programs are published as they are, so that a checksum is of the program itself.
 archives:
-  - formats: [binary]
-    name_template: credrun-{{ .Os }}-{{ .Arch }}
+  - id: macos
+    ids: [darwin]
+    formats: [binary]
+    name_template: &name credrun-{{ .Os }}-{{ .Arch }}
+  - id: others
+    ids: [linux, windows]
+    formats: [binary]
+    name_template: *name
 
-# The workflow has built those for Linux already, with "make release-linux".
+nfpms:
+  - ids: [linux]
+    formats: [deb]
+    file_name_template: *name
+    section: utils
+    maintainer: Neil Hemming <neil@nehemming.uk>
+    description: |-
+      Runs programs and containers with secrets from a password manager
+      Credentials stay in the password manager, and not in files or in the
+      environment of the shell.
+    homepage: https://github.com/nehemming/credrun
+    license: MIT
+    bindir: /usr/bin
+    dependencies: [libc6 (>= 2.34), ca-certificates]
+    contents:
+      - {src: LICENSE, dst: /usr/share/doc/credrun/copyright, file_info: &file {mode: 0644}}
+      - {src: internal/cli/completion/bash, dst: /usr/share/bash-completion/completions/credrun, file_info: *file}
+      - {src: internal/cli/completion/fish, dst: /usr/share/fish/vendor_completions.d/credrun.fish, file_info: *file}
+      - {src: internal/cli/completion/zsh, dst: /usr/share/zsh/vendor-completions/_credrun, file_info: *file}
+
 checksum:
   name_template: SHA256SUMS
   extra_files: &extra
-    - glob: ./bin/linux/credrun-linux-*
     - glob: ./dist/*.msi
 
 homebrew_casks:
-  - description: Runs programs and containers with secrets from a password manager
+  - ids: [macos]
+    description: Runs programs and containers with secrets from a password manager
     homepage: https://github.com/nehemming/credrun
     repository: {owner: nehemming, name: homebrew-tap}
     # The release is still a draft here, so nobody could install it. The workflow copies the cask to

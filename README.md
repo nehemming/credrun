@@ -38,7 +38,7 @@ Reference: [every command](docs/commands.md) · [every setting](docs/configurati
 credrun runs on macOS, Linux and Windows, on amd64 and arm64 processors. It needs an account
 with one of the [password managers](#password-managers) that it supports.
 
-**macOS,** with [Homebrew](https://brew.sh). `brew upgrade` updates it, and `brew uninstall --cask credrun` removes it:
+**macOS 13 or later,** with [Homebrew](https://brew.sh). `brew upgrade` updates it, and `brew uninstall --cask credrun` removes it:
 
 ```text
 brew install --cask nehemming/tap/credrun
