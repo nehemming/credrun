@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# One release at a time, so that an older one cannot overtake a newer one in the Homebrew tap.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
   check:
     uses: ./.github/workflows/ci.yml
@@ -96,6 +101,8 @@ jobs:
     needs: release
     # Homebrew has no pre-releases, so everybody would get one.
     if: ${{ !contains(github.ref_name, '-') }}
+    # GitHub gives the key to this environment only, and only for a version tag.
+    environment: homebrew-tap
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

@@ -198,16 +198,21 @@ Do this once, in the repository's settings on GitHub, before the first release:
 
 - **Visibility:** public. The programs download their checksums without signing in, so those of a
   private repository would refuse to run.
-- **A ruleset for the `main` branch:** require a pull request, require the status check
-  `All checks passed`, and block force pushes and deletion.
+- **A ruleset for the `main` branch:** require a pull request with all conversations resolved, a linear history, and the status check
+  `All checks passed` from GitHub Actions. Block force pushes and deletion. Let nobody bypass it, administrators included.
 - **A ruleset for tags that match `v*`:** restrict creation, updates and deletion, and let only
   repository admins bypass it. Whoever can push such a tag can publish a release.
+- **Actions:** allow only those of GitHub, `golangci/golangci-lint-action` and `codecov/codecov-action`, and require a full commit
+  SHA for each. Give workflows read access by default, and do not let them approve pull requests. Require approval to run the
+  workflows of all outside contributors.
 - **Releases:** turn on immutable releases, so that nobody can change a published program.
-- **Homebrew:** the workflow needs a key that can write to `homebrew-tap` and nothing else. Add the public half to that repository as a
-  deploy key with write access, and store the private half here as the Actions secret `HOMEBREW_TAP_KEY`.
+- **Homebrew:** make an environment named `homebrew-tap`, and let only tags that match `v*` use it. The workflow needs a key that can
+  write to the repository `homebrew-tap` and nothing else. Add the public half there as a deploy key with write access, and store the
+  private half in the environment as the secret `HOMEBREW_TAP_KEY`.
 - **Code coverage:** add the repository on [codecov.io](https://codecov.io), and store its token as the Actions secret
-  `CODECOV_TOKEN`. Once the repository is public, `make cover` fails on `main` without it.
-- **Security:** turn on private vulnerability reporting, which `SECURITY.md` links to, secret scanning and push protection.
+  `CODECOV_TOKEN`. Without it, `make cover` fails on `main`.
+- **Security:** turn on private vulnerability reporting, which `SECURITY.md` links to, secret scanning, push protection, code scanning
+  with CodeQL's extended queries, and Dependabot's alerts and security updates.
 
 ## Security problems
 

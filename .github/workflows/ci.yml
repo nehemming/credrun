@@ -50,7 +50,7 @@ jobs:
       # Pull requests from forks and Dependabot cannot read the token, so only a push to main fails
       # if the upload does. A release was measured when its commit reached main.
       - name: Upload coverage to Codecov
-        if: matrix.target == 'cover' && github.ref_type != 'tag' && !github.event.repository.private
+        if: matrix.target == 'cover' && github.ref_type != 'tag'
         uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7
         with:
           files: coverage.out
