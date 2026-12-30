@@ -36,36 +36,21 @@ credrun gets the GitHub token from your password manager, starts `gh` with it, a
 - **Use it in your own code.** credrun is also a Go package. Your program can read its secrets directly, with the same settings, and without the `credrun` command.
 - **Use the password manager you have.** AWS Secrets Manager, Azure Key Vault, Google Cloud Secret Manager, Keeper, 1Password, HashiCorp Vault and OpenBao all work, and you can use several together.
 
-credrun is free, open source, and runs on macOS, Linux and Windows. It is made for people working at their own computer, not for servers.
+credrun is free, open source, and runs on macOS, Linux and Windows. It is made for people working at their own computer, and can also run in a build. It is not for servers.
+
+**Ready?** [Install it](#install), and set up [your first secret](#your-first-secret).
 
 ## Contents
 
-1. [How it works](#how-it-works): the idea, in one minute
-2. [Install](#install): get credrun onto your computer
-3. [Your first secret](#your-first-secret): set up one program, from start to finish
-4. [The settings file](#the-settings-file): what is in it, and how to change it later
-5. [What else you can do](#what-else-you-can-do): shorter commands, several accounts, teams, Docker and Go
-6. [Is it safe?](#is-it-safe): what credrun protects you from, and what it can't
-7. [Find out more](#find-out-more): all the guides
-8. [Help and contributing](#help-and-contributing)
-
-## How it works
-
-You tell credrun three things, once:
-
-1. **Which password manager you use.** For example, "I use Vault, at this address."
-2. **Where a secret is kept in it, and a short name for it.** For example, "`github` is the token in my GitHub entry."
-3. **Which program needs it.** For example, "`gh` needs `github`, and looks for it in `GH_TOKEN`."
-
-`GH_TOKEN` is an *environment variable*: a named value that a program is given when it starts. Many tools read their secrets this way, and their documentation tells you which names they look for.
-
-From then on, this is what happens each time you type `credrun gh pr list`:
-
-1. credrun looks up what `gh` needs.
-2. It asks your password manager for it. Some password managers ask you to approve this.
-3. It starts `gh` with the value in `GH_TOKEN`.
-
-If you ever move a secret, or change to another password manager, you change where its name points. Your programs don't notice.
+1. [Install](#install): get credrun onto your computer
+2. [Your first secret](#your-first-secret): choose your password manager, and set up one program
+3. [Add more secrets](#add-more-secrets): the cookbook, and finding the secrets that you have in files
+4. [How it works](#how-it-works): what happens when you use it
+5. [The settings file](#the-settings-file): what is in it, and how to change it
+6. [What else you can do](#what-else-you-can-do): shorter commands, several accounts, teams, builds, Docker and Go
+7. [Is it safe?](#is-it-safe): what credrun protects you from, and what it can't
+8. [Find out more](#find-out-more): all the guides
+9. [Help and contributing](#help-and-contributing)
 
 ## Install
 
@@ -87,49 +72,124 @@ Windows may warn you the first time, because credrun does not have a paid certif
 
 ## Your first secret
 
-This example sets up `gh`, GitHub's command-line tool, with a token that is kept in HashiCorp Vault. If you use another password manager, the steps are the same, and only steps 2 and 3 look different.
+This takes a few minutes. The example gives a GitHub token to `gh`, GitHub's command-line tool. Any other program that reads an environment variable works in the same way.
+
+You need the token in your password manager already. If it isn't there yet, the page for your password manager, in the table below, shows how to store one.
 
 > **Just want a look?** The [practice run](docs/practice.md) uses a pretend password manager on your own computer. It needs Docker, but no account and no real secrets.
 
-**1. Create the settings file.**
+### 1. Choose your password manager
+
+Find yours in this table. You need three things from its row: its **name**, how to **log in**, and what an **address** looks like.
+
+| Password manager | Name | It asks you for | Log in with | The address of a GitHub token |
+| --- | --- | --- | --- | --- |
+| [AWS Secrets Manager](docs/providers/aws.md) | `aws` | The region, and your profile, such as `dev` | `aws sso login --profile dev` | `github#token` |
+| [Azure Key Vault](docs/providers/azure.md) | `azure` | The vault's name | Nothing: your browser opens | `github-token` |
+| [Google Cloud Secret Manager](docs/providers/google.md) | `google` | The project's ID | `gcloud auth application-default login` | `github-token` |
+| [Keeper](docs/providers/keeper.md) | `keeper` | Nothing | `credrun provider login keeper` | `GitHub/field/password` |
+| [1Password](docs/providers/1password.md) | `1password` | The account's name | Nothing: the app asks you | `op://Private/GitHub/token` |
+| [Vault and OpenBao](docs/providers/vault.md) | `vault` | The server's address | `vault login` | `kv/github#token` |
+
+**The steps below use Vault. For another one, change `vault` to the name in your row, and use the address from your row.** Or let credrun write the commands for you:
+
+```text
+credrun cookbook 1password
+```
+
+### 2. Connect it
+
+Create the settings file. You do this only once:
 
 ```bash
 credrun init
 ```
 
-**2. Connect your password manager.** For Vault, credrun needs the address of the server:
+Connect your password manager. This asks a question or two, and the table says what about. Press Enter to leave out anything optional:
 
 ```bash
-credrun provider configure vault --set address=https://vault.example.com:8200
+credrun provider configure vault
 ```
 
-Each password manager has its own page, which shows how to connect it and how to log in: [AWS Secrets Manager](docs/providers/aws.md) · [Azure Key Vault](docs/providers/azure.md) · [Google Cloud Secret Manager](docs/providers/google.md) · [Keeper](docs/providers/keeper.md) · [1Password](docs/providers/1password.md) · [Vault and OpenBao](docs/providers/vault.md)
+Then log in, with the command in your row:
 
-**3. Give the secret a short name.** Here, `github` is the name. After `--ref` is the address, which says where the secret is kept: the field `token` of `kv/github`.
+```text
+vault login
+```
+
+### 3. Name the secret
+
+Give it a short name of your choice, here `github`. After `--ref` is its address, which says where it is kept. It is never the secret itself:
 
 ```bash
 credrun secret add github --ref "kv/github#token"
 ```
 
-**4. Say which program needs it.** This gives `gh` the secret called `github`, in the variable `GH_TOKEN`:
+### 4. Give it to a program
+
+`gh` looks for its token in the variable `GH_TOKEN`. The documentation of a tool tells you which name it uses:
 
 ```bash
 credrun add gh --secret GH_TOKEN=github
 ```
 
-**5. Check it.** This tries to read the secret, and tells you whether it worked. It never shows the secret itself:
+### 5. Check it, and use it
+
+This tries to read the secret, and never shows it:
 
 ```bash
-credrun check -v
+credrun check -v gh
 ```
 
-**6. Use it.**
+If the line starts with `ok`, you are done. Put `credrun` in front of the command that you wanted to run:
 
 ```bash
 credrun gh pr list
 ```
 
-That's it. If you had the token in a file before, delete it from there now. It's also wise to replace the token with a new one, because copies of the old one may still be in your backups.
+If you had the token in a file before, delete it from there now. It's also wise to replace the token with a new one, because copies of the old one may still be in your backups.
+
+### If it doesn't work
+
+| What you see | What to do |
+| --- | --- |
+| `FAILED`, and that you are not logged in, or that the login has expired | Log in again, with the command in your row |
+| `FAILED`, and that there is no such secret | The address is wrong. Change it with `credrun edit` |
+| `is not enabled` | Do step 2 again |
+| `program is not configured` | Do step 4 again. The name has to be exactly what you type after `credrun` |
+
+The page for your password manager explains its other messages.
+
+## Add more secrets
+
+From now on, it takes two commands: `credrun secret add` to name a secret, and `credrun add` to give it to a program.
+
+**You don't have to remember them.** `credrun cookbook` shows every step for the password managers that you have set up, ready to copy and change. For one of them, add its name:
+
+```console
+$ credrun cookbook vault
+HashiCorp Vault and OpenBao (vault)
+
+  Store the secret:
+    vault kv put kv/myapp/database password=-
+
+  Set it up, only once, and log in:
+    credrun provider configure vault --set address=https://vault.example.com:8200
+    vault login
+
+  Name the secret, and say where it is kept. This is the field password of myapp/database, in the mount kv:
+    credrun secret add database --provider vault --ref "kv/myapp/database#password"
+
+  Give it to a program, and try it:
+    credrun add psql --secret PGPASSWORD=database
+    credrun check -v psql
+    credrun psql
+
+  The form of an address: MOUNT/PATH#FIELD
+  More: https://github.com/nehemming/credrun/blob/main/docs/providers/vault.md
+```
+
+`credrun secret add --help` has the short version, with one line for each password manager.
 
 ### Add a second password manager
 
@@ -149,9 +209,37 @@ credrun add psql --secret PGPASSWORD=database
 
 Now `credrun psql` gets its password from AWS, and `credrun gh` still gets its token from Vault.
 
+### Find the secrets that you have in files
+
+You may have more of them than you think. This looks through your shell's settings, and through the scripts and `.env` files in a directory. It lists what looks like a secret, and never shows the value:
+
+```text
+credrun scan ~/.zshrc ~/projects
+```
+
+With `--provider vault`, or the name of yours, it writes the settings for them too, so that you only have to store the values and check the names. It can miss some, so look for yourself too. [More about scanning](docs/common-tasks.md#find-secrets-that-are-in-files).
+
+## How it works
+
+In those steps, you told credrun three things:
+
+1. **Which password manager you use.** For example, "I use Vault, at this address."
+2. **Where a secret is kept in it, and a short name for it.** For example, "`github` is the token in my GitHub entry."
+3. **Which program needs it.** For example, "`gh` needs `github`, and looks for it in `GH_TOKEN`."
+
+`GH_TOKEN` is an *environment variable*: a named value that a program is given when it starts. Many tools read their secrets this way, and their documentation tells you which names they look for.
+
+From then on, this is what happens each time you type `credrun gh pr list`:
+
+1. credrun looks up what `gh` needs.
+2. It asks your password manager for it. Some password managers ask you to approve this.
+3. It starts `gh` with the value in `GH_TOKEN`.
+
+If you ever move a secret, or change to another password manager, you change where its name points. Your programs don't notice.
+
 ## The settings file
 
-Those commands wrote everything down in one text file, `~/.config/credrun/config.yaml`. Leaving out its comments, and the password managers that you haven't turned on, this is what it says:
+The commands above wrote everything down in one text file, `~/.config/credrun/config.yaml`. Leaving out its comments, and the password managers that you haven't turned on, this is what it says:
 
 ```yaml
 providers:  # the password managers you use
@@ -192,6 +280,8 @@ There are no secrets in it, only where to find them. The [configuration guide](d
 credrun edit
 ```
 
+It opens the editor in your variable `EDITOR`, or `vi`. To use another one, name it, as in `credrun edit code` for Visual Studio Code.
+
 Change a line, or delete one, then save the file and close your editor. credrun checks it, and tells you if something is wrong.
 
 You can still use `credrun add` and `credrun secret add` to add new things. They never replace something that is already there, so you can't overwrite it by accident. To look before you change anything:
@@ -201,6 +291,8 @@ You can still use `credrun add` and `credrun secret add` to add new things. They
 | `credrun ls` | Everything you have set up |
 | `credrun show gh` | What `gh` is given |
 | `credrun where github` | Every program that uses `github` |
+| `credrun config show` | The settings file itself |
+| `credrun config location` | Where that file is, for `code "$(credrun config location)"` |
 
 ## What else you can do
 
@@ -225,6 +317,12 @@ credrun add gh-work --run gh --secret GH_TOKEN=github-work
 **Get rid of a `.env` file.** credrun can move what is in it to 1Password, Vault or OpenBao, and set up your program to match. [How to move a `.env` file](docs/common-tasks.md#move-a-env-file).
 
 **Share a setup with your team.** Commit a small file that says which secrets a project needs, by name. Everyone keeps the values in their own password manager. [How to share a project](docs/common-tasks.md#share-a-project-with-your-team).
+
+**Use it in a build or a scheduled job.** Set `CREDRUN_CONFIG` to the settings file to use. With `--timeout`, credrun stops if nobody is there to approve. [How to use it in a build](docs/common-tasks.md#use-it-in-a-build-or-a-scheduled-job):
+
+```text
+credrun --timeout 30s ./deploy.sh
+```
 
 **Give secrets to a Docker container**, without putting them in the image, or where `docker inspect` can show them. [How to use Docker](docs/docker.md).
 
@@ -264,7 +362,7 @@ The [security guide](docs/security.md) explains all of this in detail, including
 | Look up a command | [Commands](docs/commands.md) |
 | Look up a setting in the file | [Configuration](docs/configuration.md) |
 
-In the terminal, `credrun help` lists every command, and `credrun help add` explains one, here `add`.
+In the terminal, `credrun cookbook` shows how to add a secret, `credrun help` lists every command, and `credrun help add` explains one, here `add`.
 
 ## Help and contributing
 

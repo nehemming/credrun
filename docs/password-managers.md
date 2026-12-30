@@ -13,6 +13,8 @@ Each one has a page of its own, with how to set it up, how to write an address, 
 | [1Password](providers/1password.md) | You approve in the app each time | No |
 | [Vault and OpenBao](providers/vault.md) | `vault login` or `bao login` | No. It uses the one that those tools keep |
 
+**To see the commands for yours**, run `credrun cookbook` with its name, such as `credrun cookbook aws`. That works before you have set anything up.
+
 The rest of this page is about all of them.
 
 ## Good to know
