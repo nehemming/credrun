@@ -35,11 +35,16 @@ jobs:
         with:
           go-version-file: go.mod
       - run: make ${{ matrix.target }}
+      # Another installer with the same version, as if this were a release after its candidate.
+      - if: matrix.target == 'snapshot test-deb'
+        run: make next-msi
       - if: matrix.target == 'snapshot test-deb'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows-installer
-          path: dist/credrun-windows-amd64.msi
+          path: |
+            dist/credrun-windows-amd64.msi
+            dist/next/credrun-windows-amd64.msi
           if-no-files-found: error
           retention-days: 1
       # Pull requests from forks and Dependabot cannot read the token, so only a push to main fails
@@ -87,20 +92,29 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: windows-installer
+          path: dist
       - shell: pwsh
         run: |
-          function Invoke-Installer($option) {
-            $run = Start-Process msiexec -ArgumentList $option, credrun-windows-amd64.msi, /qn, /l*v, log.txt -Wait -PassThru
+          function Invoke-Installer($option, $directory) {
+            $run = Start-Process msiexec -ArgumentList $option, $directory\credrun-windows-amd64.msi, /qn, /l*v, log.txt -Wait -PassThru
             if ($run.ExitCode -ne 0) { Get-Content log.txt; throw "msiexec $option failed: $($run.ExitCode)" }
           }
           function Test-InPath { [Environment]::GetEnvironmentVariable('Path', 'Machine') -like '*\credrun\*' }
 
-          Invoke-Installer /i
+          Invoke-Installer /i dist
           & "$env:ProgramFiles\credrun\credrun.exe" version
           if ($LASTEXITCODE -ne 0) { throw 'credrun does not run' }
           if (-not (Test-InPath)) { throw 'credrun is not in PATH' }
 
-          Invoke-Installer /x
+          # A release has to replace its candidate, although Windows sees the same version.
+          Invoke-Installer /i dist\next
+          & "$env:ProgramFiles\credrun\credrun.exe" version
+          if ($LASTEXITCODE -ne 0) { throw 'credrun does not run after it was replaced' }
+          if (-not (Test-InPath)) { throw 'credrun is not in PATH after it was replaced' }
+          $installed = @(Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* | Where-Object DisplayName -eq credrun)
+          if ($installed.Count -ne 1) { throw "credrun is installed $($installed.Count) times" }
+
+          Invoke-Installer /x dist\next
           if (Test-Path "$env:ProgramFiles\credrun") { throw 'the program is still there' }
           if (Test-InPath) { throw 'credrun is still in PATH' }
 

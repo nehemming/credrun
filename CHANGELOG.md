@@ -2,6 +2,11 @@
 
 Each change is recorded under the version it is released in, when the change is made.
 
+## Unreleased
+
+- Options follow the convention of POSIX and GNU: one dash for a letter, such as `-v`, and two for a word, such as `--version`. **This can break a script** that has one dash before a word, such as `credrun -env prod`, or a value for an option that has none, such as `--yes=true`. Both are now errors. The first names the option to use.
+- On Windows, the installer of a release replaces a release candidate of the same version. Before, both stayed installed.
+
 ## v0.1.1
 
 - The macOS programs are signed with a certificate from Apple, and checked by Apple, so that macOS no longer blocks them.

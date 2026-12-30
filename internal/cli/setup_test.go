@@ -180,7 +180,7 @@ func TestProvider(t *testing.T) {
 		"secret add NAME --ref":        {"secret", "add", "x"},
 		"secret add NAME":              {"secret", "add", "--ref=a"},
 		"looks like the secret itself": {"secret", "add", "x", "--ref=ghp_hunter2"},
-		"flag provided but not":        {"secret", "add", "x", "--nope"},
+		"unknown option --nope":        {"secret", "add", "x", "--nope"},
 	} {
 		f.want(2, args, want)
 	}

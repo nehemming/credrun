@@ -283,7 +283,7 @@ func (c *completer) arguments(next command, args []string, total int) completion
 	return next.suggest(c)
 }
 
-// scanned is what the flag package would make of some words.
+// scanned is what readOptions would make of some words.
 type scanned struct {
 	options map[string]string
 	args    []string
@@ -299,7 +299,7 @@ func scan(flags *flag.FlagSet, words []string, mixed bool) scanned {
 	found := scanned{options: map[string]string{}}
 
 	for i := 0; i < len(words); i++ {
-		isArgument := len(words[i]) < 2 || words[i][0] != '-'
+		isArgument := !isOption(words[i])
 
 		switch {
 		case words[i] == "--":
@@ -318,28 +318,25 @@ func scan(flags *flag.FlagSet, words []string, mixed bool) scanned {
 			continue
 		}
 
-		name, value, hasValue := strings.Cut(strings.TrimLeft(words[i], "-"), "=")
+		// A mistake is for the command to report, when it runs.
+		options, _ := splitOption(flags, words[i])
 
-		if option := flags.Lookup(name); option != nil && !hasValue && !isBool(option) {
-			if i++; i == len(words) {
-				found.waiting = option
+		for _, next := range options {
+			if next.needsValue() {
+				if i++; i == len(words) {
+					found.waiting = next.option
 
-				return found
+					return found
+				}
+
+				next.value = words[i]
 			}
 
-			value = words[i]
+			found.options[next.option.Name] = next.value
 		}
-
-		found.options[name] = value
 	}
 
 	return found
-}
-
-func isBool(option *flag.Flag) bool {
-	value, ok := option.Value.(interface{ IsBoolFlag() bool })
-
-	return ok && value.IsBoolFlag()
 }
 
 // option completes the name or the value of an option, if there is one at the cursor.
@@ -353,7 +350,12 @@ func (c *completer) option(flags *flag.FlagSet, before scanned) (found completio
 	}
 
 	if name, _, hasValue := strings.Cut(c.current, "="); hasValue {
-		return c.value(strings.TrimLeft(name, "-"), name+"="), true
+		word, isWord := strings.CutPrefix(name, twoDash)
+		if !isWord {
+			return completion{kind: kindWords}, true
+		}
+
+		return c.value(word, name+"="), true
 	}
 
 	found.kind = kindWords

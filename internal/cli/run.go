@@ -24,7 +24,7 @@ func (a *App) run(ctx context.Context, opts options, args []string) (int, error)
 	const synopsis = "run [--env NAME] [--profile NAME] PROGRAM [ARGUMENTS]"
 
 	// What follows the program's name is for the program, even if it looks like an option.
-	args, err := a.parseOptions(flags, args, synopsis)
+	args, _, err := a.parseOptions(flags, args, synopsis)
 	if err != nil {
 		return 0, err
 	}

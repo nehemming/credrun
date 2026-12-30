@@ -71,6 +71,8 @@ func TestComplete(t *testing.T) {
 		{"--config ", "files", ""},
 		{"--config=", "files", ""},
 		{"--nope=", "words", ""},
+		{"-env d", "words", "docker"},
+		{"-env=", "words", ""},
 		// Commands, with their options before or after their arguments.
 		{"provider e", "words", "enable"},
 		{"provider nope ", "words", ""},

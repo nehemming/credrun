@@ -127,10 +127,8 @@ func (a *App) dispatch(ctx context.Context, args []string) (int, error) {
 		return 0, nil
 	}
 
-	flags := globalFlags(&opts, &version)
-	flags.SetOutput(io.Discard)
-
-	if err := flags.Parse(args); errors.Is(err, flag.ErrHelp) {
+	args, _, err := readOptions(globalFlags(&opts, &version), args)
+	if errors.Is(err, flag.ErrHelp) {
 		a.print(usage())
 
 		return 0, nil
@@ -144,7 +142,7 @@ func (a *App) dispatch(ctx context.Context, args []string) (int, error) {
 		return 0, nil
 	}
 
-	if flags.NArg() == 0 {
+	if len(args) == 0 {
 		return 0, fmt.Errorf("%w: name a program to run, or start with: credrun init (see credrun --help)", ErrUsage)
 	}
 
@@ -159,19 +157,19 @@ func (a *App) dispatch(ctx context.Context, args []string) (int, error) {
 
 	// These two still work in a copy that is wrong, to find out what it is. A credrun that
 	// was started by another has been checked by that one.
-	if name := flags.Arg(0); name != "version" && name != "verify" && a.filesDir == "" {
+	name := args[0]
+	if name != "version" && name != "verify" && a.filesDir == "" {
 		if err := a.requireRelease(ctx); err != nil {
 			return 0, err
 		}
 	}
 
 	// A profile is only for running programs, so a name that follows one is a program.
-	name := flags.Arg(0)
 	if next, found := find(commands(), name); found && (opts.profile == "" || name == "run") {
-		return next.start(a, ctx, opts, flags.Args()[1:])
+		return next.start(a, ctx, opts, args[1:])
 	}
 
-	return a.launch(ctx, opts, flags.Args())
+	return a.launch(ctx, opts, args)
 }
 
 // print writes to standard output. A failed write has nowhere to be reported.
