@@ -52,6 +52,8 @@ func TestDocumentedCommands(t *testing.T) {
 			f.remove(f.config)
 			f.want(0, []string{"init"})
 
+			f.stdin = "https://vault.example.com:8200\n" // the answer for the one that asks
+
 			word := regexp.MustCompile(`[^\s"]*"[^"]*"|\S+`)
 			ran := 0
 
@@ -74,6 +76,55 @@ func TestDocumentedCommands(t *testing.T) {
 				t.Errorf("ran only %d commands", ran)
 			}
 		})
+	}
+}
+
+// TestFirstSecret follows the steps in the README with each row of its table.
+func TestFirstSecret(t *testing.T) {
+	readme := read(t, "../../README.md")
+
+	for _, driver := range drivers.All() {
+		_, row, found := strings.Cut(readme, "]("+page(driver.Type)+") | `"+driver.Type+"` |")
+		row, _, _ = strings.Cut(row, "\n")
+		cells := strings.Split(row, " | ")
+
+		if !found || len(cells) != 3 {
+			t.Errorf("the table does not have %s: %q", driver.Type, cells)
+
+			continue
+		}
+
+		login := strings.ReplaceAll(driver.Recipe.Login, "NAME", driver.Type)
+		if !strings.Contains(cells[1], login) || (login == "") != strings.HasPrefix(cells[1], "Nothing") {
+			t.Errorf("%s: the table has the login %q, want %q", driver.Type, cells[1], login)
+		}
+
+		f := setup(t)
+		f.remove(f.config)
+		f.want(0, []string{"init"})
+
+		for _, setting := range driver.Settings {
+			for _, given := range driver.Recipe.Settings {
+				if value, isThis := strings.CutPrefix(given, setting.Name+"="); isThis {
+					f.stdin += value
+				}
+			}
+
+			f.stdin += "\n"
+		}
+
+		address := strings.Trim(cells[2], "` |")
+		f.want(0, []string{"provider", "configure", driver.Type})
+		f.want(0, []string{"secret", "add", "github", "--ref", address})
+		f.want(0, []string{"add", "gh", "--secret", "GH_TOKEN=github"})
+		f.want(0, []string{"show", "gh"}, driver.Type+": "+address)
+	}
+
+	f := setup(t)
+	f.remove(f.config)
+
+	if out := f.want(0, []string{"cookbook", "vault"}); !strings.Contains(readme, "$ credrun cookbook vault\n"+out+"```") {
+		t.Error("the README shows another cookbook")
 	}
 }
 

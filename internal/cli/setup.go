@@ -14,6 +14,7 @@ import (
 	"github.com/nehemming/credrun/internal/atomicfile"
 	"github.com/nehemming/credrun/internal/config"
 	"github.com/nehemming/credrun/internal/drivers"
+	"github.com/nehemming/credrun/internal/scan"
 	"github.com/nehemming/credrun/internal/settings"
 )
 
@@ -174,12 +175,6 @@ func change(path string, edit func(cfg *config.Config, data []byte) ([]byte, err
 	return nil
 }
 
-// secretLike matches the names that variables with secrets usually have.
-var secretLike = regexp.MustCompile(`(?i)((TOKEN|SECRET|PASSWORD|PASSWD|PASSPHRASE|CREDENTIALS?|KEY|COOKIE|DSN)|(^|_)(PAT|PWD|PASS|AUTH))$`)
-
-// secretValue matches a web address with a password, and how well-known tokens begin.
-var secretValue = regexp.MustCompile(`://[^/\s:@]*:[^/\s@]+@|^(gh[pousr]_|github_pat_|glpat-|sk-|tskey-|xox[a-z]-|AKIA|ops_|hv[sbr]\.)`)
-
 const addUsage = "add NAME [--run PROGRAM] [--secret VARIABLE=SECRET]... [--var VARIABLE=VALUE]..."
 
 // add gives a program variables.
@@ -287,7 +282,7 @@ func plainValue(next setting, allow bool) (name, value string, err error) {
 		return "", "", err
 	}
 
-	if (secretLike.MatchString(name) || secretValue.MatchString(value)) && !allow {
+	if (scan.IsSecretName(name) || scan.IsSecretValue(value)) && !allow {
 		return "", "", fmt.Errorf("%w: %s looks like a secret, so nothing was added. Keep it in a password manager, and "+
 			"use --secret. If it is not a secret, add --plain", ErrUsage, name)
 	}

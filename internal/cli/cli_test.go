@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -86,6 +87,8 @@ type fixture struct {
 	config  string
 	project string
 	stdin   string
+	// input is used in place of stdin, if there is one.
+	input   io.Reader
 	started *started
 	execErr error
 	// releases is the address of a fake GitHub.
@@ -107,6 +110,7 @@ func setup(t *testing.T) *fixture {
 
 	t.Setenv("HOME", home)
 	t.Setenv("XDG_CONFIG_HOME", "")
+	t.Setenv("CREDRUN_CONFIG", "")
 	t.Setenv("XDG_STATE_HOME", "")
 	t.Setenv("VISUAL", "")
 	t.Setenv("EDITOR", "")
@@ -159,11 +163,18 @@ func (f *fixture) writeProject(text string) {
 func (f *fixture) run(args ...string) (code int, stdout, stderr string) {
 	f.t.Helper()
 
-	var out, errs bytes.Buffer
+	var (
+		out, errs bytes.Buffer
+		input     io.Reader = strings.NewReader(f.stdin)
+	)
+
+	if f.input != nil {
+		input = f.input
+	}
 
 	f.started = nil
 	app := &cli.App{
-		Stdin: strings.NewReader(f.stdin), Stdout: &out, Stderr: &errs,
+		Stdin: input, Stdout: &out, Stderr: &errs,
 		Version: "v1.0.0", Commit: "abc", Releases: f.releases, Official: f.official,
 		Exec: func(path string, args, env []string) error {
 			f.started = &started{path: path, args: args, env: env}
@@ -350,7 +361,7 @@ func TestUsage(t *testing.T) {
 	f.want(1, []string{"check", "--env", "--", "nope"}, `not configured: "nope"`)
 
 	for _, args := range [][]string{
-		{"run"}, {"ls", "x"}, {"show"}, {"show", "a", "b"}, {"where"}, {"edit", "x"},
+		{"run"}, {"ls", "x"}, {"show"}, {"show", "a", "b"}, {"where"}, {"edit", "x", "y"}, {"config"}, {"config", "location", "x"}, {"config", "show", "x"}, {"cookbook", "x", "y"}, {"scan"},
 		{"trust", "x"}, {"init", "x"}, {"aliases"}, {"aliases", "tcsh"}, {"completion"}, {"completion", "tcsh"}, {"completion", "--nope"}, {"run", "--nope"}, {"import"}, {"import", "file"}, {"check", "--nope"}, {"version", "x"}, {"verify", "x"},
 	} {
 		f.want(2, args)
@@ -684,6 +695,12 @@ func TestEdit(t *testing.T) {
 
 	t.Setenv("VISUAL", "false")
 	f.want(1, []string{"edit"}, "run editor false")
+
+	// The argument wins, and can have arguments of its own.
+	t.Setenv("ADD", "")
+	f.write(f.config, "programs: {}\n")
+	f.want(0, []string{"edit", editor + " --given"}, "flag --given")
+	f.want(1, []string{"edit", "credrun-no-such-editor"}, "run editor credrun-no-such-editor")
 
 	t.Setenv("VISUAL", "")
 	t.Setenv("EDITOR", "")

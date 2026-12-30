@@ -213,6 +213,8 @@ type completer struct {
 	// current is the word at the cursor, as far as it is written.
 	current string
 	cfg     *config.Config
+	// command is the name of the command that the words belong to.
+	command string
 	// before are the words that a command has already, without the options.
 	before scanned
 }
@@ -221,7 +223,7 @@ func (c *completer) complete(words []string) completion {
 	var opts options
 
 	flags := globalFlags(&opts, new(bool))
-	global := scan(flags, words, false)
+	global := scanWords(flags, words, false)
 	c.load(global.options["config"])
 
 	if found, isOption := c.option(flags, global); isOption {
@@ -266,7 +268,8 @@ func (c *completer) complete(words []string) completion {
 func (c *completer) arguments(next command, args []string, total int) completion {
 	isRun := next.name == "run"
 	flags := c.app.flagsOf(c.ctx, next)
-	c.before = scan(flags, args, !isRun)
+	c.command = next.name
+	c.before = scanWords(flags, args, !isRun)
 
 	if found, isOption := c.option(flags, c.before); isOption {
 		return found
@@ -293,9 +296,9 @@ type scanned struct {
 	ended bool
 }
 
-// scan reads words without setting anything. If options can be mixed with arguments, it does not
+// scanWords reads words without setting anything. If options can be mixed with arguments, it does not
 // stop at the first argument.
-func scan(flags *flag.FlagSet, words []string, mixed bool) scanned {
+func scanWords(flags *flag.FlagSet, words []string, mixed bool) scanned {
 	found := scanned{options: map[string]string{}}
 
 	for i := 0; i < len(words); i++ {
@@ -386,6 +389,9 @@ func (c *completer) value(option, prefix string) completion {
 		found = c.programs()
 	case "provider":
 		found = c.enabledProviders()
+		if c.command == "scan" {
+			found = c.providersAndTypes()
+		}
 	case "type":
 		found = c.types()
 	case "secret":
@@ -519,6 +525,19 @@ func (c *completer) types() completion {
 	found := completion{kind: kindWords}
 	for _, driver := range drivers.All() {
 		found.words = append(found.words, word{driver.Type, driver.Title})
+	}
+
+	return found
+}
+
+// providersAndTypes completes a provider, or a type that the configuration does not have yet.
+func (c *completer) providersAndTypes() completion {
+	found := c.enabledProviders()
+
+	for _, next := range c.types().words {
+		if !slices.ContainsFunc(found.words, func(w word) bool { return w.text == next.text }) {
+			found.words = append(found.words, next)
+		}
 	}
 
 	return found

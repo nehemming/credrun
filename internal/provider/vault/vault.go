@@ -41,6 +41,13 @@ func Driver() provider.Driver {
 			{Name: "address", Needed: true, Describe: "the server's address, such as https://vault.example.com:8200"},
 			{Name: "namespace", Describe: "the namespace to use"},
 		},
+		Recipe: provider.Recipe{
+			Store:    "vault kv put kv/myapp/database password=-",
+			Settings: []string{"address=https://vault.example.com:8200"},
+			Login:    "vault login",
+			Ref:      "kv/myapp/database#password", Means: "the field password of myapp/database, in the mount kv",
+			Suggest: func(item, field string) string { return "kv/" + item + "#" + field },
+		},
 		New: func(settings provider.Settings) (provider.Provider, error) {
 			return New(settings.Values["address"], settings.Values["namespace"])
 		},

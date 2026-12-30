@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io/fs"
 	"maps"
+	"os"
 	"slices"
 	"syscall"
 
@@ -24,8 +25,15 @@ var (
 	ErrUntrusted = errors.New("project file is not trusted")
 )
 
-// Path returns the usual path of the user's configuration file.
+// PathVariable is the environment variable that names another configuration file.
+const PathVariable = "CREDRUN_CONFIG"
+
+// Path returns the path of the configuration file, if nothing on the command line names one.
 func Path() (string, error) {
+	if path := os.Getenv(PathVariable); path != "" {
+		return path, nil
+	}
+
 	return wrap(paths.Config("config.yaml"))
 }
 

@@ -9,7 +9,9 @@ These are the things that people do once their [first secret](../README.md#your-
 - [Use different secrets for development and production](#use-different-secrets-for-development-and-production)
 - [Set values that are not secret](#set-values-that-are-not-secret)
 - [Give a program a file](#give-a-program-a-file)
+- [Find secrets that are in files](#find-secrets-that-are-in-files)
 - [Move a .env file](#move-a-env-file)
+- [Use it in a build or a scheduled job](#use-it-in-a-build-or-a-scheduled-job)
 - [Share a project with your team](#share-a-project-with-your-team)
 
 ## Leave out the word credrun
@@ -52,7 +54,9 @@ credrun edit
 
 When you close the editor, credrun checks the file. If there is a mistake, it says where, and you can run `credrun edit` again. Your changes are saved either way.
 
-It opens `vi`, unless you have chosen another editor in the variable `EDITOR`. For Visual Studio Code, that is `export EDITOR="code --wait"`.
+It opens `vi`, unless you name another editor, as in `credrun edit code`. To always use Visual Studio Code, put `export EDITOR="code --wait"` in your shell's settings file.
+
+If you have forgotten how to add a secret, `credrun cookbook` shows the commands for your password manager.
 
 `credrun add` can give a program more secrets, but it never changes one that is there. `credrun secret add` and `credrun container add` refuse a name that exists. The [configuration reference](configuration.md) describes everything that the file can have.
 
@@ -126,6 +130,22 @@ credrun writes the finished file to a private temporary directory, sets `APP_CON
 
 Templates use Go's [template language](https://pkg.go.dev/text/template), with one extra function, `secret`. Write the secret's name out in full, because the template can't work it out.
 
+## Find secrets that are in files
+
+Tokens and passwords often end up in `~/.zshrc`, in scripts and in `.env` files. This lists the ones that credrun recognizes, without showing them:
+
+```text
+credrun scan ~/.zshrc ~/projects
+```
+
+To move them, let it write a configuration for your password manager to start from, and follow the steps at the top of that:
+
+```text
+credrun scan --provider vault ~/.zshrc > found.yaml
+```
+
+It only guesses, so look through the files yourself too.
+
 ## Move a .env file
 
 A `.env` file holds a project's secrets as ordinary text. This command copies them to your password manager:
@@ -139,6 +159,19 @@ It stores every value of the file as a field of a new item, and adds the secrets
 It works with Vault and OpenBao, where `ITEM` is a mount and a path, such as `kv/myapp`, and with 1Password, where it is a vault and a title, such as `Private/MyApp`. Without `--provider`, it uses the default. `--program` is optional.
 
 It never replaces an item in Vault or OpenBao. It does not delete the file: check the result first, then delete it. Replace any secret that has been on disk, because copies can remain in backups.
+
+## Use it in a build or a scheduled job
+
+There, the settings file is often not in a home directory, and nobody can answer a question. So say which file to use, and how long to wait:
+
+```text
+export CREDRUN_CONFIG=/etc/credrun/build.yaml
+credrun --timeout 30s ./deploy.sh
+```
+
+If the secrets are not there in time, credrun stops with exit status 124, and does not start the program. Choose a password manager that works without a person: AWS with a login in variables, Google Cloud with the key file of a service account, Keeper, or Vault with `VAULT_TOKEN`. 1Password and Azure always ask somebody.
+
+The file must belong to the user that runs credrun, or to root, and nobody else may be able to change it.
 
 ## Share a project with your team
 

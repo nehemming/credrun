@@ -161,9 +161,12 @@ func (a *App) prepareContainer(
 			return err
 		}
 
-		start.Env, err = composeEnvironment(ctx, cfg, opts.env, chosen, variables)
+		limited, stop := opts.limit(ctx)
+		defer stop()
 
-		return canceled(ctx, err)
+		start.Env, err = composeEnvironment(limited, cfg, opts.env, chosen, variables)
+
+		return canceled(limited, err)
 	}
 
 	// Docker can take minutes to fetch an image, so read the secrets after that.
@@ -172,7 +175,12 @@ func (a *App) prepareContainer(
 		return canceled(ctx, err)
 	}
 
-	secrets, err := lookup.Secrets(ctx, cfg, chosen.SecretNames(), opts.env)
+	limited, stopLimit := opts.limit(ctx)
+	defer stopLimit()
+
+	secrets, err := lookup.Secrets(limited, cfg, chosen.SecretNames(), opts.env)
+	err = canceled(limited, err)
+
 	if err == nil {
 		files := map[string]string{}
 		for file, name := range chosen.Secrets {

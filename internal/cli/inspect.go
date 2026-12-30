@@ -289,9 +289,10 @@ func (a *App) check(ctx context.Context, opts options, args []string) (int, erro
 
 	flags := newFlags("check")
 	envFlag(flags, &opts)
+	timeoutFlag(flags, &opts)
 	flags.BoolVar(&verbose, "v", false, "also list the secrets that can be read")
 
-	args, err := a.parse(flags, args, "check [-v] [--env NAME] [NAME...]", 0, -1)
+	args, err := a.parse(flags, args, "check [-v] [--env NAME] [--timeout TIME] [NAME...]", 0, -1)
 	if err != nil {
 		return 0, err
 	}
@@ -301,9 +302,13 @@ func (a *App) check(ctx context.Context, opts options, args []string) (int, erro
 		return 0, err
 	}
 
+	// The time can be one of its own options, so this cannot start any sooner.
+	ctx, stop := opts.limit(ctx)
+	defer stop()
+
 	results, err := client.Check(ctx, args...)
 	if err != nil {
-		return 0, fmt.Errorf("check: %w", err)
+		return 0, canceled(ctx, fmt.Errorf("check: %w", err))
 	}
 
 	passed := true

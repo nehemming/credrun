@@ -49,6 +49,12 @@ const (
 func Driver() provider.Driver {
 	return provider.Driver{
 		Type: "keeper", Title: "Keeper Secrets Manager", Address: "RECORD/field/NAME or RECORD/custom_field/NAME",
+		Recipe: provider.Recipe{
+			Store: "in a record, in a shared folder that the application in Secrets Manager can view",
+			Login: "credrun provider login NAME",
+			Ref:   "AbCdEfGhIjKlMnOpQrStUv/field/password", Means: "the password of a record, by its Record UID",
+			Suggest: func(item, field string) string { return item + "/custom_field/" + field },
+		},
 		New: func(settings provider.Settings) (provider.Provider, error) { return New(settings.State, nil), nil },
 	}
 }

@@ -67,7 +67,8 @@ func Init() {
 
 // Options says which configuration to use. The zero value is the user's own.
 type Options struct {
-	// Config is the path of the configuration file, if it is not the usual one.
+	// Config is the path of the configuration file. If it is empty, that is the one in the variable
+	// CREDRUN_CONFIG, or else the usual one.
 	Config string
 	// Environment chooses where to read secrets that are kept in several environments.
 	Environment string

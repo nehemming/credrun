@@ -7,6 +7,7 @@ package provider
 import (
 	"context"
 	"errors"
+	"strings"
 )
 
 var (
@@ -55,7 +56,25 @@ type Driver struct {
 	// Address shows the form of an address.
 	Address  string
 	Settings []Setting
+	Recipe   Recipe
 	New      func(Settings) (Provider, error)
+}
+
+// Recipe is an example of how to use a password manager, for the help. It is the one in the driver's
+// guide.
+type Recipe struct {
+	// Store says how to store a secret with the password manager's own tools.
+	Store string
+	// Settings are examples of the form SETTING=VALUE.
+	Settings []string
+	// Login is a command that logs in, with NAME for the provider's name. If it is empty, the
+	// password manager asks each time.
+	Login string
+	// Ref is the address of a secret, and Means says in words what it is.
+	Ref, Means string
+	// Suggest returns an address for a value that is not stored yet. The item has only small letters,
+	// digits and dashes, and the field is the name of a variable.
+	Suggest func(item, field string) string
 }
 
 // Provider reads secrets from a password manager. Each password manager has its own form of
@@ -85,4 +104,10 @@ type Creator interface {
 // that the password manager gives the user. The provider keeps what it gets in return.
 type Authenticator interface {
 	Login(ctx context.Context, token string) error
+}
+
+// PlainName returns a name with only small letters, digits and dashes for a value of an item, for
+// password managers where each value has a name of its own.
+func PlainName(item, field string) string {
+	return item + "-" + strings.Trim(strings.ReplaceAll(strings.ToLower(field), "_", "-"), "-")
 }
