@@ -17,8 +17,24 @@ jobs:
   check:
     uses: ./.github/workflows/ci.yml
 
+  security:
+    name: Require a clean CodeQL scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      checks: read # find out whether the scans of this commit passed
+      security-events: read # find out whether anything they found is still open
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: .github/require-code-scan.sh "$GITHUB_REPOSITORY" "$GITHUB_SHA"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   release:
-    needs: check
+    needs: [check, security]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

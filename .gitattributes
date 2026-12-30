@@ -1,2 +1,5 @@
 # gofmt expects LF line endings on every platform.
 * text=auto eol=lf
+
+# These only describe Apple's libraries to the linker. Without this, CodeQL looks for a C program to scan, and fails.
+installer/macos/** linguist-vendored
