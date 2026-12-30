@@ -2,7 +2,7 @@
 
 Each change is recorded under the version it is released in, when the change is made.
 
-## Unreleased
+## v0.2.0
 
 - Options follow the convention of POSIX and GNU: one dash for a letter, such as `-v`, and two for a word, such as `--version`. **This can break a script** that has one dash before a word, such as `credrun -env prod`, or a value for an option that has none, such as `--yes=true`. Both are now errors. The first names the option to use.
 - `credrun edit` can be told which editor to use, as in `credrun edit code`.
