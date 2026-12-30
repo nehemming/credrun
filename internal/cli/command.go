@@ -5,7 +5,6 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"io"
 	"strings"
 )
 
@@ -121,10 +120,6 @@ func (c command) start(a *App, ctx context.Context, opts options, args []string)
 	return 0, fmt.Errorf("%w: credrun %s %s", ErrUsage, c.name, strings.Join(names, "|"))
 }
 
-func isHelp(arg string) bool {
-	return arg == "--help" || arg == "-help" || arg == "-h"
-}
-
 // help describes a command in the same way as its option --help.
 func (a *App) help(ctx context.Context, opts options, args []string) (int, error) {
 	args, err := a.parse(newFlags("help"), args, "help [COMMAND]", 0, -1)
@@ -196,15 +191,6 @@ func listOptions(flags *flag.FlagSet) string {
 	return text.String()
 }
 
-// optionName returns an option as the documentation writes it.
-func optionName(option *flag.Flag) string {
-	if len(option.Name) == 1 {
-		return "-" + option.Name
-	}
-
-	return "--" + option.Name
-}
-
 // entry is a line of help. The text goes below a name that is too long to have it beside it.
 func entry(name, about string) string {
 	const width = 18
@@ -245,13 +231,13 @@ func (a *App) parse(flags *flag.FlagSet, args []string, synopsis string, minimum
 	var found []string
 
 	for {
-		rest, err := a.parseOptions(flags, args, synopsis)
+		rest, ended, err := a.parseOptions(flags, args, synopsis)
 		if err != nil {
 			return nil, err
 		}
 
 		// Everything that follows "--" is an argument.
-		if used := len(args) - len(rest); used > 0 && args[used-1] == "--" {
+		if ended {
 			found = append(found, rest...)
 
 			break
@@ -272,25 +258,25 @@ func (a *App) parse(flags *flag.FlagSet, args []string, synopsis string, minimum
 	return found, nil
 }
 
-// parseOptions reads options up to the first argument, and returns what follows them.
-func (a *App) parseOptions(flags *flag.FlagSet, args []string, synopsis string) ([]string, error) {
+// parseOptions reads options up to the first argument, and returns what follows them. Ended says
+// that there can be no more options in that.
+func (a *App) parseOptions(flags *flag.FlagSet, args []string, synopsis string) (rest []string, ended bool, err error) {
 	if a.inspect != nil {
 		a.inspect(flags)
 
-		return nil, flag.ErrHelp
+		return nil, false, flag.ErrHelp
 	}
 
-	flags.SetOutput(io.Discard)
-
-	if err := flags.Parse(args); errors.Is(err, flag.ErrHelp) {
+	rest, ended, err = readOptions(flags, args)
+	if errors.Is(err, flag.ErrHelp) {
 		a.describe(flags, synopsis)
 
-		return nil, flag.ErrHelp
+		return nil, false, flag.ErrHelp
 	} else if err != nil {
-		return nil, fmt.Errorf("%w: %w (see credrun %s --help)", ErrUsage, err, flags.Name())
+		return nil, false, fmt.Errorf("%w: %w (see credrun %s --help)", ErrUsage, err, flags.Name())
 	}
 
-	return flags.Args(), nil
+	return rest, ended, nil
 }
 
 // flagsOf returns the options of a command. Every command starts by reading them, so this runs it

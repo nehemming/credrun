@@ -336,11 +336,18 @@ func TestUsage(t *testing.T) {
 	f.want(0, []string{"help"}, "Usage:", "Commands:")
 	f.want(0, []string{"provider", "--help"}, "Usage: credrun provider COMMAND", "configure NAME")
 	f.want(2, []string{"help", "nope"}, `no command "nope"`)
-	f.want(2, []string{"help", "--nope"}, "not defined", "credrun help --help")
+	f.want(2, []string{"help", "--nope"}, "unknown option --nope", "credrun help --help")
 	f.want(1, []string{"check", "--", "--env"}, `not configured: "--env"`)
 	f.want(2, nil, "name a program")
 	f.want(2, []string{"--nope"}, "--help")
-	f.want(2, []string{"ls", "--nope"}, "not defined")
+	f.want(2, []string{"ls", "--nope"}, "unknown option --nope")
+	f.want(0, []string{"-h"}, "Usage:", "Commands:")
+	f.want(0, []string{"check", "-h"}, "Usage: credrun check")
+	f.want(2, []string{"-version"}, "-version needs two dashes: --version")
+	f.want(2, []string{"-env", "dev", "env"}, "-env needs two dashes: --env")
+	f.want(2, []string{"run", "-env=dev", "env"}, "-env needs two dashes: --env", "credrun run --help")
+	f.want(2, []string{"provider", "-help"}, "credrun provider ls")
+	f.want(1, []string{"check", "--env", "--", "nope"}, `not configured: "nope"`)
 
 	for _, args := range [][]string{
 		{"run"}, {"ls", "x"}, {"show"}, {"show", "a", "b"}, {"where"}, {"edit", "x"},

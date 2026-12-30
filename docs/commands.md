@@ -32,7 +32,7 @@ This describes every command of credrun in full. The [README](../README.md) show
 
 What is the same for all of them:
 
-- **Options can be before or after a command's arguments**, with one `-` or two, and as `--env prod` or `--env=prod`. After `--`, everything is an argument. For the program that credrun runs, everything after its name belongs to the program.
+- **Options can be before or after a command's arguments**, and as `--env prod` or `--env=prod`. One dash is for a single letter, such as `-v`, and two are for a word, so `-env` is a mistake. After `--`, everything is an argument. For the program that credrun runs, everything after its name belongs to the program.
 - **A command that succeeds prints nothing**, unless you asked to see something. Problems go to standard error.
 - **No command shows the value of a secret**, except that a program can print what it is given.
 - **A command that changes the configuration** keeps your comments and the order of the file. It checks the result first, and changes nothing if that would not be valid.
@@ -68,7 +68,7 @@ If a program has the name of one of credrun's commands, use [`credrun run`](#cre
 | `--profile NAME` | Use the settings of another program, and start `PROGRAM` as you wrote it. For `docker`, choose between containers |
 | `--config FILE` | Use another configuration file. It also works before a command, as in `credrun --config FILE ls` |
 | `--version` | Print the version, and nothing else |
-| `--help` | List the commands. After a command, describe it |
+| `-h`, `--help` | List the commands. After a command, describe it |
 
 **Examples**
 

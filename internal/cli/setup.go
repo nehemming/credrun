@@ -105,8 +105,8 @@ type setting struct {
 	text   string
 }
 
-// settingList collects options of the form NAME=VALUE. The flag package shows the value in an
-// error, and it could be a secret. So this accepts anything, and split checks it later.
+// settingList collects options of the form NAME=VALUE. This accepts anything, and split
+// checks it later, without showing a value that could be a secret.
 type settingList []setting
 
 func (l *settingList) option(flags *flag.FlagSet, name, usage string) {
