@@ -12,7 +12,6 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
-	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -255,17 +254,9 @@ func (a *AWS) assume(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	duration := form.Get("DurationSeconds")
-	if duration != "" {
-		seconds, err := strconv.Atoi(duration)
-		if err != nil {
-			a.t.Error(err)
-		}
+	keys := a.issue("ASIAROLE" + form.Get("DurationSeconds"))
 
-		duration = strconv.Itoa(seconds)
-	}
-
-	keys := a.issue("ASIAROLE" + duration)
+	w.Header().Set("Content-Type", "text/xml")
 
 	_, _ = fmt.Fprintf(w, `<AssumeRoleResponse xmlns="https://sts.amazonaws.com/doc/2011-06-15/"><AssumeRoleResult>`+
 		`<AssumedRoleUser><Arn>x</Arn></AssumedRoleUser><Credentials><AccessKeyId>%s</AccessKeyId><SecretAccessKey>%s</SecretAccessKey>`+
