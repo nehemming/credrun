@@ -166,31 +166,35 @@ them free of anything that only one such tool, or only GitHub, understands.
 The release workflow does the rest, and stops at the first problem:
 
 1. It runs every check.
-2. It builds the Linux programs with [GoReleaser](https://goreleaser.com), on Linux computers of GitHub's, because the
-   1Password SDK needs a C compiler for Linux. It puts each in a package for Ubuntu and Debian.
-3. It makes sure that the tag is a version, and that its commit is on `main`.
-4. It builds the macOS and Windows programs and the Windows installer with GoReleaser on a Mac, calculates the
-   SHA-256 checksum of every file, and uploads them as a draft with `SHA256SUMS`.
-5. It records a signed statement that this workflow made those programs from that commit.
-6. It publishes the draft.
-7. It copies the new cask to [homebrew-tap](https://github.com/nehemming/homebrew-tap), unless this is a pre-release.
+2. It makes sure that the tag is a version, and that its commit is on `main`.
+3. On Linux, it builds every program and installer with [GoReleaser](https://goreleaser.com), calculates the SHA-256 checksum of each,
+   and uploads them as a draft with `SHA256SUMS`.
+4. It records a signed statement that this workflow made those programs from that commit.
+5. It publishes the draft.
+6. It copies the new cask to [homebrew-tap](https://github.com/nehemming/homebrew-tap), unless this is a pre-release.
 
-A version such as `v1.2.3-rc.1` is published as a pre-release. If the workflow fails before step 6, nothing is
+A version such as `v1.2.3-rc.1` is published as a pre-release. If the workflow fails before step 5, nothing is
 published: delete the draft if there is one, and run the workflow again. If the fix needs a new
 commit, use a new version. Never move a tag, because programs check themselves against their
 version's checksums.
 
 GoReleaser makes every copy of credrun, and only `.goreleaser.yaml` says how. `make build` and `make install` build one for your own
-computer. `make snapshot` builds the macOS and Windows parts of a release in `dist`, without publishing. These are
+computer. `make snapshot` builds all of a release in `dist`, on Linux or on a Mac with Apple silicon, without publishing. These are
 snapshots, so they do not check themselves against a release.
 
-The installers only wrap those programs. Their sources are in `installer`:
+No workflow uses a Mac, because GitHub has too few. A release is cross-compiled instead, and `installer` has what that needs:
 
-| File | What makes it | Try it with |
-| --- | --- | --- |
-| Homebrew cask | GoReleaser | `make snapshot` |
-| Windows `.msi` | `wixl`, from `brew install msitools`. `make snapshot` leaves out the installer without it | `make snapshot`. CI installs and removes it on Windows |
-| Linux `.deb` | [nfpm](https://nfpm.goreleaser.com), which GoReleaser is built on | On Linux, `make build`, then `make deb test-deb PROGRAM=bin/credrun` |
+| File | What it is for |
+| --- | --- |
+| `tools.sh` | Downloads [Zig](https://ziglang.org), whose C compiler can build for other systems, and `rcodesign`, which signs programs for macOS. It checks both against checksums. To update one, change its version and its checksums |
+| `cc.sh`, `macos` | Run that compiler. For macOS, it needs a description of each function of Apple's that credrun uses. If the linker cannot find one, add it to the `.tbd` file |
+| `sign-macos.sh` | Signs the macOS programs |
+| `build-msi.sh`, `credrun.wxs` | Make the Windows installer, with Docker |
+
+So that they run on older systems, the macOS programs are built for macOS 13, and the Linux ones for the C library in Ubuntu 22.04.
+
+GitHub installs and removes the packages for Windows, Ubuntu and Debian. Nothing there can run the macOS programs, so before a release, run
+`make check` on a Mac, and then `make snapshot` and `dist/darwin_darwin_arm64_v8.0/credrun check`.
 
 ### Setting up the repository
 
