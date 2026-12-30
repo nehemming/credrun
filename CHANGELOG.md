@@ -4,8 +4,7 @@ Each change is recorded under the version it is released in, when the change is 
 
 ## Unreleased
 
-- First version: run programs with secrets from AWS Secrets Manager, Azure Key Vault, Google Cloud Secret Manager,
-  Keeper, 1Password, and Vault or OpenBao.
+- First version: run programs with secrets from AWS Secrets Manager, Azure Key Vault, Google Cloud Secret Manager, Keeper, 1Password, and Vault or OpenBao.
 - `credrun init` lists every password manager, turned off, and `credrun provider configure` sets one up.
 - Completion for the Tab key in bash, fish, PowerShell and zsh: `credrun completion SHELL --install`.
 - `credrun help COMMAND`, and a full reference of the commands and the configuration in `docs`.

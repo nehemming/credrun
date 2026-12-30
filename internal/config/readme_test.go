@@ -15,7 +15,18 @@ import (
 func TestDocumentation(t *testing.T) {
 	var text strings.Builder
 
-	for _, path := range []string{"../../README.md", "../../docs/configuration.md"} {
+	paths := []string{"../../README.md"}
+
+	for _, pattern := range []string{"../../docs/*.md", "../../docs/providers/*.md"} {
+		found, err := filepath.Glob(pattern)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		paths = append(paths, found...)
+	}
+
+	for _, path := range paths {
 		data, err := os.ReadFile(path)
 		if err != nil {
 			t.Fatal(err)
@@ -56,7 +67,7 @@ func TestDocumentation(t *testing.T) {
 		}
 	}
 
-	if whole < 5 || parts < 7 {
+	if whole < 11 || parts < 7 {
 		t.Errorf("found only %d whole files and %d parts", whole, parts)
 	}
 }

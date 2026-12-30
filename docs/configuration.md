@@ -1,26 +1,19 @@
 # Configuration
 
-This describes every setting in credrun's configuration file, and in a project file. The [README](../README.md#configuration) shows how to
-use them for common tasks, and [Commands](commands.md) describes the commands that change the file.
+This describes every setting in credrun's configuration file, and in a project file. [Common tasks](common-tasks.md) shows how to use them, and [Commands](commands.md) describes the commands that change the file.
 
-Contents: [The file](#the-file) · [A complete file](#a-complete-file) · [`providers`](#providers) ·
-[`default_provider`](#default_provider) · [`secrets`](#secrets) · [`programs`](#programs) · [`shared`](#shared) ·
-[`containers`](#containers) · [Project files](#project-files) · [Names](#names) · [Mistakes](#mistakes)
+Contents: [The file](#the-file) · [A complete file](#a-complete-file) · [`providers`](#providers) · [`default_provider`](#default_provider) · [`secrets`](#secrets) · [`programs`](#programs) · [`shared`](#shared) · [`containers`](#containers) · [Project files](#project-files) · [Names](#names) · [Mistakes](#mistakes)
 
 ## The file
 
-The file is `~/.config/credrun/config.yaml`, or `$XDG_CONFIG_HOME/credrun/config.yaml`. The option `--config` uses another one.
-[`credrun init`](commands.md#credrun-init) creates it. You can change it with credrun's commands, or by hand with
-[`credrun edit`](commands.md#credrun-edit), which checks it for mistakes.
+The file is `~/.config/credrun/config.yaml`, or `$XDG_CONFIG_HOME/credrun/config.yaml`. The option `--config` uses another one. [`credrun init`](commands.md#credrun-init) creates it. You can change it with credrun's commands, or by hand with [`credrun edit`](commands.md#credrun-edit), which checks it for mistakes.
 
 It says where secrets are kept, and **never holds one**. It is ordinary text, so do not put a secret in it.
 
 - It is [YAML](https://yaml.org), with one document. The sections can be in any order, and all of them are optional.
 - credrun stops at a setting that it does not know, so that it finds a misspelled one.
-- credrun refuses the file, or a template, if its owner or permissions let another user change it. On Windows it does not look at access
-  control lists.
-- The commands that change the file need each entry on lines of its own. They refuse to change a section that is written on one line, such as
-  `secrets: {github: {ref: x}}`.
+- credrun refuses the file, or a template, if its owner or permissions let another user change it. On Windows it does not look at access control lists.
+- The commands that change the file need each entry on lines of its own. They refuse to change a section that is written on one line, such as `secrets: {github: {ref: x}}`.
 
 These are the sections:
 
@@ -33,8 +26,7 @@ These are the sections:
 | [`shared`](#shared) | Settings that several programs have in common |
 | [`containers`](#containers) | What each Docker container is given |
 
-`programs` and `containers` use the names in `secrets`, and `secrets` uses the names in `providers`. So if a secret moves, you
-change one line.
+`programs` and `containers` use the names in `secrets`, and `secrets` uses the names in `providers`. So if a secret moves, you change one line.
 
 ## A complete file
 
@@ -115,8 +107,7 @@ containers:
 
 ## `providers`
 
-Each entry is an account with a password manager. Its name is the type, such as `vault`, or one of your choice with a `type`. So you
-can have several of the same type. [`credrun provider configure`](commands.md#credrun-provider-configure) adds an entry or changes it.
+Each entry is an account with a password manager. Its name is the type, such as `vault`, or one of your choice with a `type`. So you can have several of the same type. [`credrun provider configure`](commands.md#credrun-provider-configure) adds an entry or changes it.
 
 ```yaml
 # Two accounts of the same type
@@ -137,22 +128,20 @@ The other settings depend on the type. None of them is secret:
 
 | Type | Setting | Needed | Meaning |
 | --- | --- | --- | --- |
-| [`1password`](../README.md#1password) | `account` | Yes | The account's name, at the top left of the app |
-| [`aws`](../README.md#aws-secrets-manager) | `region` | No | The region, if the profile does not say |
+| [`1password`](providers/1password.md) | `account` | Yes | The account's name, at the top left of the app |
+| [`aws`](providers/aws.md) | `region` | No | The region, if the profile does not say |
 | | `profile` | No | The profile in your AWS configuration, if it is not the usual one |
-| [`azure`](../README.md#azure-key-vault) | `vault` | Yes | The vault's name, or its whole address |
+| [`azure`](providers/azure.md) | `vault` | Yes | The vault's name, or its whole address |
 | | `tenant` | No | The tenant to sign in to, by its ID or domain |
 | | `client_id` | No | Your organization's own app registration |
-| [`google`](../README.md#google-cloud-secret-manager) | `project` | Yes | The ID of the project |
-| [`keeper`](../README.md#keeper) | | | It has no settings. Use [`credrun provider login`](commands.md#credrun-provider-login) |
-| [`vault`](../README.md#vault-and-openbao) | `address` | Yes | The server's address. It starts with `https://`, unless the server is on this computer |
+| [`google`](providers/google.md) | `project` | Yes | The ID of the project |
+| [`keeper`](providers/keeper.md) | | | It has no settings. Use [`credrun provider login`](commands.md#credrun-provider-login) |
+| [`vault`](providers/vault.md) | `address` | Yes | The server's address. It starts with `https://`, unless the server is on this computer |
 | | `namespace` | No | The namespace, if your organization uses them |
 
 ## `default_provider`
 
-The name of the provider for each secret that does not name one. It has to be in `providers`. It can be empty if every secret has a
-`provider`. The first provider that you configure becomes the default, and
-[`credrun provider default`](commands.md#credrun-provider-default) changes it.
+The name of the provider for each secret that does not name one. It has to be in `providers`. It can be empty if every secret has a `provider`. The first provider that you configure becomes the default, and [`credrun provider default`](commands.md#credrun-provider-default) changes it.
 
 ## `secrets`
 
@@ -197,13 +186,11 @@ secrets:
         ref: kv/prod/myapp#api-key
 ```
 
-`credrun --env prod PROGRAM` uses the address for `prod`. If you do not choose, credrun stops and lists them. It never guesses.
-`--env` has no effect on secrets that have only a `ref`.
+`credrun --env prod PROGRAM` uses the address for `prod`. If you do not choose, credrun stops and lists them. It never guesses. `--env` has no effect on secrets that have only a `ref`.
 
 ## `programs`
 
-Each entry says what one program is given. The name is what you type after `credrun`. It has to match exactly, so `./deploy.sh` and
-`deploy.sh` are different entries. [`credrun add`](commands.md#credrun-add) adds an entry, or adds variables to one.
+Each entry says what one program is given. The name is what you type after `credrun`. It has to match exactly, so `./deploy.sh` and `deploy.sh` are different entries. [`credrun add`](commands.md#credrun-add) adds an entry, or adds variables to one.
 
 ```yaml
 # Two setups for one program
@@ -237,8 +224,7 @@ programs:
 
 ### Files
 
-For a program that reads its secrets from a file, write a template in Go's
-[template language](https://pkg.go.dev/text/template), with one extra function, `secret`:
+For a program that reads its secrets from a file, write a template in Go's [template language](https://pkg.go.dev/text/template), with one extra function, `secret`:
 
 ```ini
 password = {{ secret "database" }}
@@ -253,8 +239,7 @@ programs:
         template: app.ini.tmpl
 ```
 
-credrun writes the finished text to a file that only you can read, in a new temporary directory. It sets `APP_CONFIG` to the path of that
-file, and deletes the file when the program ends.
+credrun writes the finished text to a file that only you can read, in a new temporary directory. It sets `APP_CONFIG` to the path of that file, and deletes the file when the program ends.
 
 - The template's path is relative to the directory of the configuration file.
 - The finished file has the template's name, without `.tmpl`.
@@ -263,8 +248,7 @@ file, and deletes the file when the program ends.
 
 ## `shared`
 
-Each entry is a block of settings that several programs can `include`. It can have `secrets`, `env` and `files`, as a program does, but
-not `run` or `include`.
+Each entry is a block of settings that several programs can `include`. It can have `secrets`, `env` and `files`, as a program does, but not `run` or `include`.
 
 ```yaml
 # Settings for two programs
@@ -284,13 +268,11 @@ programs:
       AWS_REGION: us-east-1
 ```
 
-If a variable is in several places, the program's own setting wins. After that, a later block in `include` wins over an earlier
-one. Here, `aws` gets `us-east-1`.
+If a variable is in several places, the program's own setting wins. After that, a later block in `include` wins over an earlier one. Here, `aws` gets `us-east-1`.
 
 ## `containers`
 
-Each entry says what one Docker container is given, under a name of your choice.
-[`credrun container add`](commands.md#credrun-container-add) adds one, and [Docker](../README.md#docker) has complete examples.
+Each entry says what one Docker container is given, under a name of your choice. [`credrun container add`](commands.md#credrun-container-add) adds one, and [Docker](docker.md) has complete examples.
 
 ```yaml
 # One container from an image, and one from a Compose file
@@ -314,14 +296,11 @@ containers:
 | `secrets` | No | Files in `/run/secrets`, as `file: secret-name`. For Compose, `file` is the name of a secret in the Compose file, and that has to have an `environment` |
 | `env` | No | Variables that are not secret. Only with `image`, because a Compose file has its own |
 
-If several entries are for the same image or directory, choose one with `--profile NAME`. If none is, the container gets no secrets, and credrun
-says so.
+If several entries are for the same image or directory, choose one with `--profile NAME`. If none is, the container gets no secrets, and credrun says so.
 
 ## Project files
 
-A project can have a file `.credrun.yaml`, which says what its programs need. It is safe to commit. credrun uses the nearest one, in
-the current directory or above it, once you have approved it with [`credrun trust`](commands.md#credrun-trust).
-[`credrun init --project`](commands.md#credrun-init) creates one.
+A project can have a file `.credrun.yaml`, which says what its programs need. It is safe to commit. credrun uses the nearest one, in the current directory or above it, once you have approved it with [`credrun trust`](commands.md#credrun-trust). [`credrun init --project`](commands.md#credrun-init) creates one.
 
 ```yaml
 # .credrun.yaml
@@ -343,8 +322,7 @@ containers:
 
 The settings mean the same as in your own file, with these differences:
 
-- It can have only `programs`, `shared` and `containers`. It cannot say where a secret is kept: each person's own file does, under the
-  same name, here `myapp-database`.
+- It can have only `programs`, `shared` and `containers`. It cannot say where a secret is kept: each person's own file does, under the same name, here `myapp-database`.
 - The paths of templates and Compose files have to be inside the project.
 - Its programs and containers replace your own of the same name. They do not add to them.
 - The file and each of its templates can be up to 1 MiB.
